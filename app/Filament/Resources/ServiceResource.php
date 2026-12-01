@@ -49,13 +49,12 @@ class ServiceResource extends Resource
                             ])
                             ->helperText('Ketik kategori baru atau pilih dari daftar.'),
 
-                        // Input Tahun (Hanya muncul saat Create)
+                        // Input Tahun Publikasi
                         Forms\Components\TextInput::make('year')
                             ->label('Tahun Publikasi')
                             ->required()
                             ->numeric()
-                            ->default(date('Y'))
-                            ->visible(fn (string $operation): bool => $operation === 'create'), // Hanya di Create
+                            ->default(date('Y')),
 
                         Forms\Components\TextInput::make('order')
                             ->label('Urutan Tampil')
@@ -102,8 +101,9 @@ class ServiceResource extends Resource
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Dokumen')
                     ->searchable()
-                    ->limit(50)
-                    ->wrap(),
+                    ->weight('medium')
+                    ->wrap()
+                    ->extraAttributes(['style' => 'min-width: 240px;']),
                 Tables\Columns\TextColumn::make('category')
                     ->label('Kategori')
                     ->badge()

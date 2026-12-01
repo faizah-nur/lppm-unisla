@@ -6,6 +6,7 @@ use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -34,14 +35,20 @@ class ProductResource extends Resource
                             
                         Forms\Components\Select::make('category')
                             ->label('Kategori')
-                            ->options([
-                                'Teknologi Tepat Guna' => 'Teknologi Tepat Guna',
-                                'Pangan & Pertanian' => 'Pangan & Pertanian',
-                                'Jasa Konsultasi / Laboratorium' => 'Jasa Konsultasi / Laboratorium',
-                                'UMKM Binaan' => 'UMKM Binaan',
-                                'Lainnya' => 'Lainnya',
+                            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
+                            ->searchable()
+                            ->optionsLimit(100)
+                            ->required()
+                            ->createOptionForm([
+                                Forms\Components\TextInput::make('category')
+                                    ->label('Nama Kategori Baru')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Energi Terbarukan'),
                             ])
-                            ->required(),
+                            ->createOptionModalHeading('Tambah Kategori Baru')
+                            ->createOptionUsing(fn (array $data): string => trim($data['category']))
+                            ->helperText('Pilih atau cari kategori, atau klik ikon + untuk menulis kategori baru.'),
                             
                         Forms\Components\DatePicker::make('creation_date')
                             ->label('Tanggal Pembuatan / Rilis')
@@ -52,7 +59,8 @@ class ProductResource extends Resource
                         Forms\Components\TextInput::make('creator')
                             ->label('Nama Pencipta / Pengembang')
                             ->required()
-                            ->helperText('Jika lebih dari satu, pisahkan dengan koma.'),
+                            ->placeholder('Contoh: Dr. Budi Santoso, M.Kom.; Siti Aminah, S.T., M.T.')
+                            ->helperText('Jika lebih dari satu, pisahkan dengan titik koma (;).'),
                             
                         Forms\Components\Textarea::make('description')
                             ->label('Deskripsi Singkat')
@@ -122,11 +130,9 @@ class ProductResource extends Resource
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('category')
-                    ->options([
-                        'Teknologi Tepat Guna' => 'Teknologi Tepat Guna',
-                        'Pangan & Pertanian' => 'Pangan & Pertanian',
-                        'Jasa Konsultasi / Laboratorium' => 'Jasa Konsultasi / Laboratorium',
-                    ]),
+                    ->label('Kategori')
+                    ->options(fn (): array => self::getCategoryOptions())
+                    ->searchable(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -137,6 +143,35 @@ class ProductResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function getCategoryOptions(?string $currentCategory = null): array
+    {
+        $defaultCategories = [
+            'Teknologi Tepat Guna',
+            'Pangan & Pertanian',
+            'Jasa Konsultasi / Laboratorium',
+            'UMKM Binaan',
+            'Lainnya',
+        ];
+
+        $existingCategories = Product::query()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->all();
+
+        $categories = collect($defaultCategories)
+            ->merge($existingCategories)
+            ->when(filled($currentCategory), fn ($collection) => $collection->push($currentCategory))
+            ->map(fn (string $category): string => trim($category))
+            ->filter()
+            ->unique()
+            ->values();
+
+        return $categories->combine($categories)->all();
     }
 
     public static function getPages(): array

@@ -13,5 +13,6 @@ class KknStep extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'year' => 'integer',
     ];
 }

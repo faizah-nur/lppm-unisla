@@ -109,12 +109,27 @@
                 <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">{{ $product->name }}
                 </h1>
 
-                <div class="flex items-center gap-2 text-sm text-gray-600 mb-6 pb-6 border-b border-gray-100">
-                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                @php
+                    $creators = array_values(array_filter(array_map('trim', explode(';', $product->creator ?? ''))));
+                @endphp
+                <div class="flex items-start gap-2.5 text-sm text-gray-600 mb-6 pb-6 border-b border-gray-100">
+                    <svg class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                     </svg>
-                    <span>Diciptakan oleh: <strong class="text-gray-900">{{ $product->creator }}</strong></span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span>Diciptakan oleh:</span>
+                        @if (count($creators) > 1)
+                            @foreach ($creators as $creator)
+                                <span
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-100 text-gray-900 border border-gray-200">
+                                    {{ $creator }}
+                                </span>
+                            @endforeach
+                        @else
+                            <strong class="text-gray-900">{{ $product->creator }}</strong>
+                        @endif
+                    </div>
                 </div>
 
                 <div class="mb-8">

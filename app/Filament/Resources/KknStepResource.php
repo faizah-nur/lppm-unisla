@@ -30,21 +30,15 @@ class KknStepResource extends Resource
                             ->label('Judul Langkah')
                             ->required()
                             ->maxLength(255),
-                            
-                        Forms\Components\Select::make('icon')
-                            ->label('Ikon (Heroicon)')
-                            ->options([
-                                'document-text' => 'Dokumen',
-                                'user-plus' => 'Tambah User',
-                                'currency-dollar' => 'Pembayaran',
-                                'check-badge' => 'Verifikasi / Seleksi',
-                                'megaphone' => 'Pengumuman',
-                                'map-pin' => 'Lokasi / Penerjunan',
-                                'academic-cap' => 'Pendidikan',
-                            ])
-                            ->default('document-text')
-                            ->required(),
-                            
+
+                        Forms\Components\TextInput::make('year')
+                            ->label('Tahun Pembuatan')
+                            ->numeric()
+                            ->required()
+                            ->default((int) date('Y'))
+                            ->minValue(2000)
+                            ->maxValue((int) date('Y') + 5),
+
                         Forms\Components\TextInput::make('order')
                             ->label('Urutan Tampil')
                             ->required()
@@ -95,13 +89,29 @@ class KknStepResource extends Resource
                     ->sortable(),
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Langkah')
-                    ->searchable(),
+                    ->searchable()
+                    ->wrap(),
+                Tables\Columns\TextColumn::make('year')
+                    ->label('Tahun')
+                    ->badge()
+                    ->color('info')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('description')
                     ->label('Deskripsi')
                     ->limit(40),
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('year')
+                    ->label('Tahun Pembuatan')
+                    ->options(fn (): array => KknStep::query()
+                        ->whereNotNull('year')
+                        ->distinct()
+                        ->orderByDesc('year')
+                        ->pluck('year', 'year')
+                        ->all()),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

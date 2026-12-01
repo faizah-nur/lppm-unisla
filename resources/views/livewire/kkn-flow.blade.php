@@ -40,9 +40,25 @@
     <!-- 2. KONTEN UTAMA -->
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
-        <!-- Bar Judul Bagian -->
-        <div class="flex items-center gap-2.5 mb-10">
+        <!-- Bar Judul Bagian & Filter Tahun -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
             <h2 class="text-xl md:text-2xl font-bold text-emerald-950">Tahapan Pendaftaran & Pelaksanaan</h2>
+
+            @if ($availableYears->count() > 0)
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider mr-1">Tahun:</span>
+                    <button wire:click="setYear('')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer {{ $filterYear === '' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-white text-gray-600 border border-gray-200 hover:border-emerald-300' }}">
+                        Semua
+                    </button>
+                    @foreach ($availableYears as $year)
+                        <button wire:click="setYear('{{ $year }}')"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors border cursor-pointer {{ $filterYear == $year ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300' }}">
+                            {{ $year }}
+                        </button>
+                    @endforeach
+                </div>
+            @endif
         </div>
 
         <!-- Timeline Section -->
@@ -51,11 +67,11 @@
                 @foreach ($steps as $index => $step)
                     <div class="relative pl-8 md:pl-12">
 
-                        <!-- Ikon Lingkaran Timeline -->
+                        <!-- Nomor Langkah Lingkaran Timeline -->
                         <div
                             class="absolute -left-[23px] top-1.5 bg-white rounded-full p-1 border-2 border-emerald-500 shadow-sm ring-4 ring-emerald-50">
                             <div class="w-8 h-8 bg-emerald-50 rounded-full flex items-center justify-center">
-                                @svg('heroicon-o-' . ($step->icon ?? 'document-text'), 'w-4 h-4 text-emerald-700')
+                                <span class="text-xs font-extrabold text-emerald-700">{{ $index + 1 }}</span>
                             </div>
                         </div>
 
@@ -67,6 +83,12 @@
                                     class="bg-emerald-50 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-md border border-emerald-200">
                                     Langkah {{ $index + 1 }}
                                 </span>
+                                @if ($step->year)
+                                    <span
+                                        class="bg-gray-100 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-md border border-gray-200">
+                                        Tahun {{ $step->year }}
+                                    </span>
+                                @endif
                                 <h3
                                     class="text-xl font-bold text-gray-900 group-hover:text-emerald-700 transition-colors">
                                     {{ $step->title }}

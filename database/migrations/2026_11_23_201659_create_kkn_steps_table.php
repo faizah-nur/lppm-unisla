@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('title'); // Judul Langkah (cth: Pendaftaran Akun)
             $table->text('description')->nullable(); // Penjelasan detail
-            $table->string('icon')->default('document-text'); // Nama ikon Heroicon (untuk tampilan)
+            $table->integer('year'); // Tahun pembuatan
             $table->string('order')->default(0); // Urutan langkah
             
             // File Panduan (Opsional)
