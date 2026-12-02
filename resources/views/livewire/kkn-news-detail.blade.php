@@ -10,9 +10,11 @@
                     <li class="inline-flex items-center">
                         <a href="{{ route('kkn.informasi') }}" wire:navigate
                             class="hover:text-emerald-600 transition-colors inline-flex items-center gap-1.5 font-medium">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+                                    d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
+                                </path>
                             </svg>
                             Informasi KKN
                         </a>
@@ -24,7 +26,8 @@
                                     d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                     clip-rule="evenodd"></path>
                             </svg>
-                            <span class="text-gray-700 font-medium truncate max-w-[200px] md:max-w-xs">{{ $news->title }}</span>
+                            <span
+                                class="text-gray-700 font-medium truncate max-w-[200px] md:max-w-xs">{{ $news->title }}</span>
                         </div>
                     </li>
                 </ol>
@@ -33,7 +36,8 @@
             <a href="{{ route('kkn.informasi') }}" wire:navigate
                 class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
                 Kembali
             </a>
@@ -72,8 +76,34 @@
                             @endif
                         @else
                             <!-- Render Gambar -->
-                            <img src="{{ Storage::url($activeMedia['url']) }}" alt="{{ $news->title }}"
-                                class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 cursor-zoom-in">
+                            @php
+                                $kknNewsImageUrls = collect($mediaList)
+                                    ->where('type', 'image')
+                                    ->pluck('url')
+                                    ->map(fn($path) => Storage::url($path))
+                                    ->values()
+                                    ->all();
+                            @endphp
+                            <button type="button"
+                                @click="$dispatch('open-image-modal', {
+                                    url: {{ \Illuminate\Support\Js::from(Storage::url($activeMedia['url'])) }},
+                                    images: {{ \Illuminate\Support\Js::from($kknNewsImageUrls) }},
+                                    title: {{ \Illuminate\Support\Js::from($news->title) }}
+                                })"
+                                class="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none"
+                                title="Klik untuk memperbesar gambar">
+                                <img src="{{ Storage::url($activeMedia['url']) }}" alt="{{ $news->title }}"
+                                    class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
+                                <span
+                                    class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-gray-900/75 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-xs">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7">
+                                        </path>
+                                    </svg>
+                                    Perbesar
+                                </span>
+                            </button>
                         @endif
                     @else
                         <!-- Placeholder jika tidak ada media sama sekali -->
@@ -140,7 +170,7 @@
             <div class="flex flex-col">
                 <span
                     class="inline-block bg-emerald-50 text-emerald-800 text-xs font-bold px-3 py-1 rounded-lg border border-emerald-100 uppercase tracking-wider w-max mb-4">
-                    Warta KKN
+                    {{ $news->category ?: 'Warta KKN' }}
                 </span>
 
                 <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-4 leading-tight">{{ $news->title }}
@@ -161,6 +191,29 @@
                     {!! $news->content !!}
                 </div>
 
+                @if ($news->source_url)
+                    <div
+                        class="mb-6 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <span class="block text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-0.5">
+                                Sumber Informasi Eksternal
+                            </span>
+                            <p class="text-xs text-blue-900/80 truncate" title="{{ $news->source_url }}">
+                                {{ parse_url($news->source_url, PHP_URL_HOST) ?: $news->source_url }}
+                            </p>
+                        </div>
+                        <a href="{{ $news->source_url }}" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-xl transition-colors shadow-xs shrink-0">
+                            <span>Baca Selengkapnya</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
+                                </path>
+                            </svg>
+                        </a>
+                    </div>
+                @endif
+
                 <!-- Tombol Kembali -->
                 <div class="mt-auto pt-6 border-t border-gray-100 flex items-center justify-between">
                     <a href="{{ route('kkn.informasi') }}" wire:navigate
@@ -176,4 +229,7 @@
         </div>
 
     </div>
+
+    <!-- Modal Preview Gambar -->
+    <x-image-preview-modal />
 </div>

@@ -23,28 +23,17 @@ class KknFlowDirectory extends Component
 
         $availableYears = $allFlows->pluck('year')->filter()->unique()->sortDesc()->values();
 
-        // Menentukan tahun aktif untuk widget Status Pendaftaran:
-        // 1. Tahun terbaru yang status pendaftarannya sedang 'Buka'
-        // 2. Atau tahun berjalan jika tersedia
-        // 3. Atau tahun terbaru yang tersedia
-        $openYear = $allFlows->where('registration_status', 'Buka')->max('year');
-        $currentYear = (int) date('Y');
-        $activeYear = $openYear
-            ?? ($availableYears->contains($currentYear) ? $currentYear : $availableYears->first());
+        $summary = KknFlow::getActiveRegistrationSummary();
 
         $flows = $this->selectedYear !== ''
             ? $allFlows->where('year', (int) $this->selectedYear)->values()
             : $allFlows;
 
-        $statusFlows = $activeYear
-            ? $allFlows->where('year', (int) $activeYear)->values()
-            : collect();
-
         return view('livewire.kkn-flow-directory', [
             'flows' => $flows,
             'availableYears' => $availableYears,
-            'activeYear' => $activeYear,
-            'statusFlows' => $statusFlows,
+            'activeYear' => $summary['activeYear'],
+            'statusFlows' => $summary['statusFlows'],
         ])->layout('layouts.app');
     }
 }

@@ -66,7 +66,7 @@ class KknFlowResource extends Resource
                             ->url()
                             ->maxLength(255)
                             ->placeholder('https://forms.gle/... atau https://simkkn.unisla.ac.id/...')
-                            ->helperText('Tautan portal atau formulir pendaftaran KKN (ditampilkan saat status Sedang Dibuka).')
+                            ->helperText('Kosongkan jika pendaftaran masih offline. Jika diisi saat status Sedang Dibuka, tombol Daftar Sekarang otomatis tampil di website.')
                             ->columnSpanFull(),
                     ])->columns(2),
 

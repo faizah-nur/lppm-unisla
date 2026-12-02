@@ -62,96 +62,143 @@
             </div>
         </div>
 
-        <!-- Grid Berita -->
-        @if ($news->count() > 0)
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                @foreach ($news as $item)
-                    <div
-                        class="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all duration-300 flex flex-col border border-gray-200 overflow-hidden group">
-
-                        <!-- Gambar Cover -->
-                        <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate
-                            class="aspect-[16/9] bg-gray-50 relative overflow-hidden block p-2 flex items-center justify-center">
-                            @if ($item->cover_image)
-                                <img src="{{ Storage::url($item->cover_image) }}" alt="{{ $item->title }}"
-                                    class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
-                            @else
-                                <div
-                                    class="flex items-center justify-center h-full text-gray-400 bg-gray-100 w-full rounded-xl">
-                                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                        </path>
-                                    </svg>
-                                </div>
-                            @endif
-
-                            <!-- Tag Badge KKN -->
-                            <div
-                                class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-emerald-100 uppercase tracking-wider shadow-sm">
-                                KKN
-                            </div>
-                        </a>
-
-                        <!-- Body Content -->
-                        <div class="p-6 flex-grow flex flex-col">
-                            <div class="flex items-center gap-1.5 text-xs text-gray-500 mb-3">
-                                <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                    </path>
-                                </svg>
-                                <span>{{ \Carbon\Carbon::parse($item->published_at)->translatedFormat('d F Y') }}</span>
-                            </div>
-
-                            <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate class="block">
-                                <h3
-                                    class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 leading-snug group-hover:text-emerald-700 transition-colors">
-                                    {{ $item->title }}
-                                </h3>
-                            </a>
-
-                            <p class="text-gray-600 text-sm mb-6 line-clamp-3 leading-relaxed">
-                                {{ Str::limit(strip_tags($item->content), 120) }}
-                            </p>
-
-                            <!-- Footer -->
-                            <div class="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
-                                <span class="text-xs font-semibold text-emerald-700">Warta KKN</span>
-
-                                <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate
-                                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors group-hover:gap-2.5">
-                                    Baca Selengkapnya
-                                    <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
+        <!-- Filter Kategori (Pills) -->
+        @if ($categories->count() > 0)
+            <div class="flex flex-wrap items-center gap-2 mb-8">
+                <button wire:click="$set('filterCategory', '')"
+                    class="px-5 py-2 rounded-full text-xs font-semibold transition-all border cursor-pointer {{ $filterCategory === '' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-emerald-700' }}">
+                    Semua Kategori
+                </button>
+                @foreach ($categories as $category)
+                    <button wire:click="$set('filterCategory', {{ \Illuminate\Support\Js::from($category) }})"
+                        class="px-5 py-2 rounded-full text-xs font-semibold transition-all border cursor-pointer {{ $filterCategory === $category ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-emerald-700' }}">
+                        {{ $category }}
+                    </button>
                 @endforeach
             </div>
-
-            <!-- Pagination -->
-            <div class="mt-10">
-                {{ $news->links() }}
-            </div>
-        @else
-            <!-- Empty State -->
-            <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-300">
-                <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor"
-                    viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
-                    </path>
-                </svg>
-                <h3 class="text-lg font-bold text-gray-900">Belum ada warta KKN</h3>
-                <p class="mt-1 text-sm text-gray-500">Informasi atau berita seputar kegiatan KKN belum tersedia.</p>
-            </div>
         @endif
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- KIRI: Grid Berita -->
+            <div class="lg:col-span-8">
+                @if ($news->count() > 0)
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        @foreach ($news as $item)
+                            <div
+                                class="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all duration-300 flex flex-col border border-gray-200 overflow-hidden group">
+
+                                <!-- Gambar Cover -->
+                                <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate
+                                    class="aspect-[16/9] bg-gray-50 relative overflow-hidden block p-2 flex items-center justify-center">
+                                    @if ($item->cover_image)
+                                        <img src="{{ Storage::url($item->cover_image) }}" alt="{{ $item->title }}"
+                                            class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
+                                    @else
+                                        <div
+                                            class="flex items-center justify-center h-full text-gray-400 bg-gray-100 w-full rounded-xl">
+                                            <svg class="w-12 h-12" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                                </path>
+                                            </svg>
+                                        </div>
+                                    @endif
+
+                                    <!-- Tag Badge Kategori -->
+                                    <div
+                                        class="absolute top-3 right-3 bg-white/95 backdrop-blur-sm text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-lg border border-emerald-100 uppercase tracking-wider shadow-sm">
+                                        {{ $item->category ?: 'KKN' }}
+                                    </div>
+                                </a>
+
+                                <!-- Body Content -->
+                                <div class="p-6 flex-grow flex flex-col">
+                                    <div class="flex items-center gap-1.5 text-xs text-gray-500 mb-3">
+                                        <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none"
+                                            stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                            </path>
+                                        </svg>
+                                        <span>{{ \Carbon\Carbon::parse($item->published_at)->translatedFormat('d F Y') }}</span>
+                                    </div>
+
+                                    <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate class="block">
+                                        <h3
+                                            class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 leading-snug group-hover:text-emerald-700 transition-colors">
+                                            {{ $item->title }}
+                                        </h3>
+                                    </a>
+
+                                    <p class="text-gray-600 text-sm mb-6 line-clamp-3 leading-relaxed">
+                                        {{ Str::limit(strip_tags($item->content), 120) }}
+                                    </p>
+
+                                    <!-- Footer -->
+                                    <div
+                                        class="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span
+                                                class="text-xs font-semibold text-emerald-700 truncate">{{ $item->category ?: 'Warta KKN' }}</span>
+                                            @if ($item->source_url)
+                                                <a href="{{ $item->source_url }}" target="_blank"
+                                                    rel="noopener noreferrer" title="Buka Sumber Informasi Asli"
+                                                    class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2 py-0.5 rounded-md border border-blue-200 transition-colors">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor"
+                                                        viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                            stroke-width="2"
+                                                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
+                                                        </path>
+                                                    </svg>
+                                                    Sumber
+                                                </a>
+                                            @endif
+                                        </div>
+
+                                        <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate
+                                            class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 transition-colors group-hover:gap-2.5 shrink-0">
+                                            Baca Selengkapnya
+                                            <svg class="w-4 h-4 transition-transform" fill="none"
+                                                stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-10">
+                        {{ $news->links() }}
+                    </div>
+                @else
+                    <!-- Empty State -->
+                    <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-300">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z">
+                            </path>
+                        </svg>
+                        <h3 class="text-lg font-bold text-gray-900">Belum ada warta KKN</h3>
+                        <p class="mt-1 text-sm text-gray-500">Informasi atau berita seputar kegiatan KKN belum
+                            tersedia.</p>
+                    </div>
+                @endif
+            </div>
+
+            <!-- KANAN: Widget Status Pendaftaran (Tahun Aktif) -->
+            <div class="lg:col-span-4 lg:sticky lg:top-24">
+                <x-kkn-registration-status-widget :active-year="$activeYear" :status-flows="$statusFlows" />
+            </div>
+
+        </div>
 
     </div>
 </div>

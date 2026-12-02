@@ -10,6 +10,8 @@ use App\Livewire\InformasiDetail;
 use App\Livewire\JournalDirectory;
 use App\Livewire\KknFlowDetail;
 use App\Livewire\KknFlowDirectory;
+use App\Livewire\KknGalleryDetail;
+use App\Livewire\KknGalleryDirectory;
 use App\Livewire\KknNewsDetail;
 use App\Livewire\KknNewsDirectory;
 use App\Livewire\LayananPage;
@@ -66,6 +68,8 @@ Route::get('/kkn/alur/{id}', KknFlowDetail::class)->name('kkn.alur.detail');
 Route::redirect('/kkn/skema', '/kkn/alur')->name('kkn.skema');
 Route::get('/kkn/informasi', KknNewsDirectory::class)->name('kkn.informasi');
 Route::get('/kkn/informasi/{id}', KknNewsDetail::class)->name('kkn.informasi.detail');
+Route::get('/kkn/galeri', KknGalleryDirectory::class)->name('kkn.galeri');
+Route::get('/kkn/galeri/{id}', KknGalleryDetail::class)->name('kkn.galeri.detail');
 // Route fallback untuk menyajikan file /storage/ jika symlink Windows tidak aktif
 Route::get('/storage/{path}', function ($path) {
     $filePath = storage_path('app/public/'.$path);

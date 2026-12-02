@@ -180,6 +180,9 @@
                         <a href="{{ route('kkn.informasi') }}" wire:navigate
                             class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">Informasi
                             KKN</a>
+                        <a href="{{ route('kkn.galeri') }}" wire:navigate
+                            class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">Galeri
+                            KKN</a>
                     </div>
                 </div>
 
@@ -336,6 +339,10 @@
                     <a href="{{ route('kkn.informasi') }}" wire:navigate @click="mobileMenuOpen = false"
                         class="block py-1.5 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 transition-colors">
                         - Informasi KKN
+                    </a>
+                    <a href="{{ route('kkn.galeri') }}" wire:navigate @click="mobileMenuOpen = false"
+                        class="block py-1.5 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 transition-colors">
+                        - Galeri KKN
                     </a>
                 </div>
 

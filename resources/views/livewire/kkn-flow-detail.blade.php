@@ -2,26 +2,8 @@
 
 <div class="pt-28 pb-12 bg-gray-50 min-h-screen" x-data="{
     showPdfModal: false,
-    pdfUrl: '',
-    showImageModal: false,
-    images: @js(array_map(fn ($path) => Storage::url($path), $imageList)),
-    activeModalIndex: 0,
-    openImageModal(url) {
-        const idx = this.images.indexOf(url);
-        this.activeModalIndex = idx >= 0 ? idx : 0;
-        this.showImageModal = true;
-    },
-    prevImage() {
-        if (this.images.length > 1) {
-            this.activeModalIndex = (this.activeModalIndex - 1 + this.images.length) % this.images.length;
-        }
-    },
-    nextImage() {
-        if (this.images.length > 1) {
-            this.activeModalIndex = (this.activeModalIndex + 1) % this.images.length;
-        }
-    }
-}" @keydown.escape.window="showImageModal = false; showPdfModal = false">
+    pdfUrl: ''
+}" @keydown.escape.window="showPdfModal = false">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- Breadcrumb -->
@@ -126,14 +108,20 @@
             <!-- Kiri: Galeri Gambar Alur -->
             <div class="md:col-span-1">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 sticky top-24">
-                    <h3 class="font-bold text-gray-800 mb-3 border-b pb-2">Gambar Alur</h3>
 
                     <!-- Gambar Utama -->
                     <div
                         class="aspect-[4/3] bg-gray-50 rounded-xl overflow-hidden mb-3 border border-gray-100 relative group flex items-center justify-center p-2">
                         @if ($activeImage)
+                            @php
+                                $flowImageUrls = array_map(fn($path) => Storage::url($path), $imageList);
+                            @endphp
                             <button type="button"
-                                @click="openImageModal('{{ Storage::url($activeImage) }}')"
+                                @click="$dispatch('open-image-modal', {
+                                    url: {{ \Illuminate\Support\Js::from(Storage::url($activeImage)) }},
+                                    images: {{ \Illuminate\Support\Js::from($flowImageUrls) }},
+                                    title: {{ \Illuminate\Support\Js::from($flow->title) }}
+                                })"
                                 class="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none"
                                 title="Klik untuk memperbesar gambar">
                                 <img src="{{ Storage::url($activeImage) }}" alt="{{ $flow->title }}"
@@ -198,7 +186,8 @@
 
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
                     <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
@@ -252,7 +241,8 @@
                                     @php $docPath = is_array($doc) ? $doc['path'] : $doc; @endphp
                                     <button @click="showPdfModal = true; pdfUrl = '{{ Storage::url($docPath) }}'"
                                         class="inline-flex items-center gap-2 px-4 py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm font-semibold hover:bg-red-100 transition-colors">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                            viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
                                             </path>
@@ -281,64 +271,8 @@
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- MODAL PREVIEW GAMBAR (Lightbox)            -->
-    <!-- ========================================== -->
-    <div x-show="showImageModal" style="display: none;" class="fixed inset-0 z-[999] overflow-y-auto" role="dialog"
-        aria-modal="true">
-        <div x-show="showImageModal" x-transition.opacity @click="showImageModal = false"
-            class="fixed inset-0 bg-gray-900/85 backdrop-blur-sm"></div>
-
-        <div class="flex min-h-full items-center justify-center p-4">
-            <div x-show="showImageModal" x-transition
-                @click.stop
-                class="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-                <!-- Header Modal -->
-                <div class="flex justify-between items-center px-5 py-3.5 border-b border-gray-100 bg-white">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <h3 class="font-bold text-gray-800 truncate">{{ $flow->title }}</h3>
-                        <template x-if="images.length > 1">
-                            <span class="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200 shrink-0"
-                                x-text="(activeModalIndex + 1) + ' / ' + images.length"></span>
-                        </template>
-                    </div>
-                    <button type="button" @click="showImageModal = false"
-                        class="text-gray-500 hover:text-red-500 p-1 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12"></path>
-                        </svg>
-                    </button>
-                </div>
-
-                <!-- Konten Gambar -->
-                <div class="relative bg-gray-950 flex items-center justify-center p-4 min-h-[50vh] max-h-[82vh]">
-                    <img :src="images[activeModalIndex]" alt="{{ $flow->title }}"
-                        class="max-h-[76vh] max-w-full object-contain rounded-lg">
-
-                    <!-- Tombol Prev / Next jika gambar > 1 -->
-                    <template x-if="images.length > 1">
-                        <div>
-                            <button type="button" @click="prevImage()"
-                                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition-all cursor-pointer">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 19l-7-7 7-7"></path>
-                                </svg>
-                            </button>
-                            <button type="button" @click="nextImage()"
-                                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition-all cursor-pointer">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </button>
-                        </div>
-                    </template>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- MODAL PREVIEW GAMBAR (Lightbox) -->
+    <x-image-preview-modal />
 
     <!-- ========================================== -->
     <!-- MODAL PREVIEW PDF (Hanya untuk Dokumen)    -->

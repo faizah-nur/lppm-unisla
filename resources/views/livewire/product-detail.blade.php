@@ -49,8 +49,35 @@
                     class="aspect-[4/3] bg-gray-50 rounded-2xl overflow-hidden mb-4 border border-gray-100 relative group flex items-center justify-center p-2">
 
                     @if ($activeImage)
-                        <img src="{{ Storage::url($activeImage) }}" alt="{{ $product->name }}"
-                            class="w-full h-full object-contain transition-all duration-500 group-hover:scale-105 cursor-zoom-in">
+                        @php
+                            $productImageUrls = collect($product->images ?? [])
+                                ->map(fn ($img) => is_array($img) ? ($img['path'] ?? null) : $img)
+                                ->filter()
+                                ->whenEmpty(fn ($col) => collect([$activeImage]))
+                                ->map(fn ($path) => Storage::url($path))
+                                ->values()
+                                ->all();
+                        @endphp
+                        <button type="button"
+                            @click="$dispatch('open-image-modal', {
+                                url: {{ \Illuminate\Support\Js::from(Storage::url($activeImage)) }},
+                                images: {{ \Illuminate\Support\Js::from($productImageUrls) }},
+                                title: {{ \Illuminate\Support\Js::from($product->name) }}
+                            })"
+                            class="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none"
+                            title="Klik untuk memperbesar gambar">
+                            <img src="{{ Storage::url($activeImage) }}" alt="{{ $product->name }}"
+                                class="w-full h-full object-contain transition-all duration-500 group-hover:scale-105">
+                            <span
+                                class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-gray-900/75 text-white text-[11px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none backdrop-blur-xs">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7">
+                                    </path>
+                                </svg>
+                                Perbesar
+                            </span>
+                        </button>
                     @else
                         <div class="flex items-center justify-center h-full text-gray-400">
                             <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -173,4 +200,7 @@
         </div>
 
     </div>
+
+    <!-- Modal Preview Gambar -->
+    <x-image-preview-modal />
 </div>

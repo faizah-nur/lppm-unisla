@@ -6,6 +6,7 @@ use App\Filament\Resources\KknNewsResource\Pages;
 use App\Models\KknNews;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -31,6 +32,23 @@ class KknNewsResource extends Resource
                             ->maxLength(255)
                             ->columnSpanFull(),
 
+                        Forms\Components\Select::make('category')
+                            ->label('Kategori')
+                            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
+                            ->searchable()
+                            ->optionsLimit(100)
+                            ->required()
+                            ->createOptionForm([
+                                Forms\Components\TextInput::make('category')
+                                    ->label('Nama Kategori Baru')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Pengabdian Masyarakat'),
+                            ])
+                            ->createOptionModalHeading('Tambah Kategori Baru')
+                            ->createOptionUsing(fn (array $data): string => trim($data['category']))
+                            ->helperText('Pilih atau cari kategori, atau klik ikon + untuk menulis kategori baru.'),
+
                         Forms\Components\DatePicker::make('published_at')
                             ->label('Tanggal Publikasi')
                             ->required()
@@ -40,6 +58,14 @@ class KknNewsResource extends Resource
                         Forms\Components\Toggle::make('is_active')
                             ->label('Terbitkan Berita')
                             ->default(true),
+
+                        Forms\Components\TextInput::make('source_url')
+                            ->label('Link Sumber Informasi (Opsional)')
+                            ->url()
+                            ->maxLength(255)
+                            ->placeholder('https://...')
+                            ->helperText('Masukkan tautan website sumber asli jika berita/informasi diambil dari web lain.')
+                            ->columnSpanFull(),
                     ])->columns(2),
 
                 Forms\Components\Section::make('Media Berita')
@@ -85,15 +111,30 @@ class KknNewsResource extends Resource
                     ->label('Judul Berita')
                     ->searchable()
                     ->limit(50),
+                Tables\Columns\TextColumn::make('category')
+                    ->label('Kategori')
+                    ->badge()
+                    ->color('success')
+                    ->searchable(),
                 Tables\Columns\TextColumn::make('published_at')
                     ->label('Tanggal')
                     ->dateTime('d M Y')
                     ->sortable(),
+                Tables\Columns\IconColumn::make('source_url')
+                    ->label('Sumber Web')
+                    ->boolean()
+                    ->getStateUsing(fn ($record): bool => filled($record->source_url)),
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
             ])
             ->defaultSort('published_at', 'desc')
+            ->filters([
+                Tables\Filters\SelectFilter::make('category')
+                    ->label('Kategori')
+                    ->options(fn (): array => self::getCategoryOptions())
+                    ->searchable(),
+            ])
             ->actions([
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
@@ -103,6 +144,35 @@ class KknNewsResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function getCategoryOptions(?string $currentCategory = null): array
+    {
+        $defaultCategories = [
+            'Pengumuman',
+            'Jadwal & Agenda',
+            'Kegiatan Lapangan',
+            'Panduan & Edaran',
+            'Berita KKN',
+        ];
+
+        $existingCategories = KknNews::query()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->all();
+
+        $categories = collect($defaultCategories)
+            ->merge($existingCategories)
+            ->when(filled($currentCategory), fn ($collection) => $collection->push($currentCategory))
+            ->map(fn (string $category): string => trim($category))
+            ->filter()
+            ->unique()
+            ->values();
+
+        return $categories->combine($categories)->all();
     }
 
     public static function getPages(): array
