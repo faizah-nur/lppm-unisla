@@ -17,5 +17,6 @@ class Hki extends Model
         'tanggal_pengajuan' => 'date',
         'tanggal_penerimaan' => 'date',
         'tanggal_sertifikat' => 'date',
+        'show_gdrive_public' => 'boolean',
     ];
 }
