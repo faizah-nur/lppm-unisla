@@ -8,4 +8,17 @@
         </svg>
         <span>Lihat Website</span>
     </a>
+
+    <button type="button"
+        x-data="{ isMac: navigator.platform.toUpperCase().includes('MAC') }"
+        @click="window.dispatchEvent(new CustomEvent('open-admin-menu-search'))"
+        title="Cari Menu Navigasi (Ctrl + K)"
+        class="unisla-cmd-trigger">
+        <svg style="width: 0.875rem; height: 0.875rem; color: #059669;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+        </svg>
+        <span>Cari menu...</span>
+        <kbd class="unisla-cmd-kbd" x-text="isMac ? '⌘K' : 'Ctrl+K'"></kbd>
+    </button>
 </div>

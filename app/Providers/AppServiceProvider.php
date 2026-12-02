@@ -2,11 +2,15 @@
 
 namespace App\Providers;
 
+use App\Support\AdminUserPageResolver;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Notifications\Actions\Action as NotificationAction;
 use Filament\Tables\Columns\ImageColumn;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Component;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +45,65 @@ class AppServiceProvider extends ServiceProvider
 
         ImageColumn::configureUsing(function (ImageColumn $column): void {
             $column->disk('public');
+        });
+
+        // Catat target halaman user aktif saat Livewire merender halaman Filament
+        Livewire::listen('render', function (Component $component): void {
+            $resolved = AdminUserPageResolver::resolveForComponent($component);
+            if ($resolved !== null) {
+                AdminUserPageResolver::setCurrent($resolved);
+            }
+        });
+
+        // Tambahkan tombol & info "Lihat di halaman user" ke setiap notifikasi sukses di panel admin
+        Livewire::listen('dehydrate', function (Component $component): void {
+            $resolved = AdminUserPageResolver::resolveForComponent($component);
+            if ($resolved === null) {
+                return;
+            }
+
+            $notifications = session()->get('filament.notifications', []);
+            if (empty($notifications)) {
+                return;
+            }
+
+            $updated = false;
+
+            foreach ($notifications as &$notification) {
+                if (($notification['status'] ?? null) !== 'success') {
+                    continue;
+                }
+
+                $actions = $notification['actions'] ?? [];
+                $alreadyHasAction = collect($actions)->contains(
+                    fn ($action): bool => ($action['name'] ?? null) === 'view_user_page'
+                );
+
+                if ($alreadyHasAction) {
+                    continue;
+                }
+
+                $actions[] = NotificationAction::make('view_user_page')
+                    ->label('Lihat di ' . $resolved['label'])
+                    ->url($resolved['url'], shouldOpenInNewTab: true)
+                    ->button()
+                    ->color('primary')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->toArray();
+
+                $notification['actions'] = $actions;
+
+                if (blank($notification['body'] ?? null)) {
+                    $notification['body'] = 'Klik tombol di bawah untuk melihat perubahan pada ' . $resolved['label'] . '.';
+                }
+
+                $updated = true;
+            }
+            unset($notification);
+
+            if ($updated) {
+                session()->put('filament.notifications', $notifications);
+            }
         });
     }
 }
