@@ -2,7 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Models\KknStep;
+use App\Models\KknFlow;
 use App\Models\PartnershipDocument;
 use App\Models\Service;
 use Illuminate\Support\Facades\Storage;
@@ -66,20 +66,23 @@ class PdfPreviewModal extends Component
             }
         }
 
-        // 4. Jika tipe dokumen adalah kkn_step / kkn
-        if ($type === 'kkn' || $type === 'kkn_step') {
-            $step = KknStep::find($id);
-            if ($step && $step->file_path) {
-                $this->fileUrl = Storage::url($step->file_path);
-                $this->downloadUrl = $downloadUrl ?? Storage::url($step->file_path);
-                $this->title = $title ?? $step->title ?? 'Pratinjau Dokumen Panduan KKN';
+        // 4. Jika tipe dokumen adalah kkn_flow / kkn
+        if ($type === 'kkn' || $type === 'kkn_flow') {
+            $flow = KknFlow::find($id);
+            $firstDoc = is_array($flow?->documents) && count($flow->documents) > 0
+                ? (is_array($flow->documents[0]) ? ($flow->documents[0]['path'] ?? null) : $flow->documents[0])
+                : null;
+            if ($flow && $firstDoc) {
+                $this->fileUrl = Storage::url($firstDoc);
+                $this->downloadUrl = $downloadUrl ?? Storage::url($firstDoc);
+                $this->title = $title ?? $flow->title ?? 'Pratinjau Dokumen Panduan KKN';
                 $this->isOpen = true;
 
                 return;
             }
         }
 
-        // 5. Fallback jika type tidak dispesifikasikan (cek Service, KknStep, lalu PartnershipDocument)
+        // 5. Fallback jika type tidak dispesifikasikan (cek Service, KknFlow, lalu PartnershipDocument)
         if ($id) {
             $service = Service::find($id);
             if ($service && $service->file_path) {
@@ -91,11 +94,14 @@ class PdfPreviewModal extends Component
                 return;
             }
 
-            $step = KknStep::find($id);
-            if ($step && $step->file_path) {
-                $this->fileUrl = Storage::url($step->file_path);
-                $this->downloadUrl = $downloadUrl ?? Storage::url($step->file_path);
-                $this->title = $title ?? $step->title ?? 'Pratinjau Dokumen';
+            $flow = KknFlow::find($id);
+            $firstDoc = is_array($flow?->documents) && count($flow->documents) > 0
+                ? (is_array($flow->documents[0]) ? ($flow->documents[0]['path'] ?? null) : $flow->documents[0])
+                : null;
+            if ($flow && $firstDoc) {
+                $this->fileUrl = Storage::url($firstDoc);
+                $this->downloadUrl = $downloadUrl ?? Storage::url($firstDoc);
+                $this->title = $title ?? $flow->title ?? 'Pratinjau Dokumen';
                 $this->isOpen = true;
 
                 return;

@@ -20,6 +20,13 @@ class KknStepResource extends Resource
     protected static ?string $navigationLabel = 'Alur Pendaftaran';
     protected static ?string $modelLabel = 'Langkah KKN';
 
+    protected static bool $shouldRegisterNavigation = false;
+
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     public static function form(Form $form): Form
     {
         return $form

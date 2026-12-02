@@ -8,10 +8,10 @@ use App\Livewire\HkiDetail;
 use App\Livewire\HkiDirectory;
 use App\Livewire\InformasiDetail;
 use App\Livewire\JournalDirectory;
-use App\Livewire\KknFlow;
+use App\Livewire\KknFlowDetail;
+use App\Livewire\KknFlowDirectory;
 use App\Livewire\KknNewsDetail;
 use App\Livewire\KknNewsDirectory;
-use App\Livewire\KknSchemes;
 use App\Livewire\LayananPage;
 use App\Livewire\PartnershipDirectory;
 use App\Livewire\ProductDetail;
@@ -61,11 +61,11 @@ Route::get('/publikasi/buku', BookDirectory::class)->name('publikasi.buku');
 Route::get('/produk-jasa', ProductDirectory::class)->name('produk.directory');
 Route::get('/produk-jasa/{id}', ProductDetail::class)->name('produk.detail');
 // kkn
-Route::get('/kkn/alur', KknFlow::class)->name('kkn.alur');
-Route::get('/kkn/skema', KknSchemes::class)->name('kkn.skema');
+Route::get('/kkn/alur', KknFlowDirectory::class)->name('kkn.alur');
+Route::get('/kkn/alur/{id}', KknFlowDetail::class)->name('kkn.alur.detail');
+Route::redirect('/kkn/skema', '/kkn/alur')->name('kkn.skema');
 Route::get('/kkn/informasi', KknNewsDirectory::class)->name('kkn.informasi');
 Route::get('/kkn/informasi/{id}', KknNewsDetail::class)->name('kkn.informasi.detail');
-
 // Route fallback untuk menyajikan file /storage/ jika symlink Windows tidak aktif
 Route::get('/storage/{path}', function ($path) {
     $filePath = storage_path('app/public/'.$path);

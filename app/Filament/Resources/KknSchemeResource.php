@@ -19,6 +19,13 @@ class KknSchemeResource extends Resource
     protected static ?string $navigationLabel = 'Skema KKN';
     protected static ?string $modelLabel = 'Skema';
 
+    protected static bool $shouldRegisterNavigation = false;
+
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     public static function form(Form $form): Form
     {
         return $form

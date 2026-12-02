@@ -174,11 +174,9 @@
                     <div
                         class="absolute left-0 mt-2 w-56 bg-white/95 backdrop-blur-md rounded-xl shadow-xl shadow-emerald-900/20 py-2 opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 transition-all duration-300 z-50 border border-white/40">
                         <a href="{{ route('kkn.alur') }}" wire:navigate
-                            class="block px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50/60 rounded-lg mx-2 transition-colors border-b border-gray-100 mb-1">Alur
-                            Pendaftaran</a>
-                        <a href="{{ route('kkn.skema') }}" wire:navigate
-                            class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">Skema
-                            KKN</a>
+                            class="block px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50/60 rounded-lg mx-2 transition-colors border-b border-gray-100 mb-1">
+                            Alur & Skema KKN
+                        </a>
                         <a href="{{ route('kkn.informasi') }}" wire:navigate
                             class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">Informasi
                             KKN</a>
@@ -333,11 +331,7 @@
                     </span>
                     <a href="{{ route('kkn.alur') }}" wire:navigate @click="mobileMenuOpen = false"
                         class="block py-1.5 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 transition-colors">
-                        - Alur Pendaftaran
-                    </a>
-                    <a href="{{ route('kkn.skema') }}" wire:navigate @click="mobileMenuOpen = false"
-                        class="block py-1.5 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 transition-colors">
-                        - Skema KKN
+                        - Alur & Skema KKN
                     </a>
                     <a href="{{ route('kkn.informasi') }}" wire:navigate @click="mobileMenuOpen = false"
                         class="block py-1.5 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 transition-colors">
