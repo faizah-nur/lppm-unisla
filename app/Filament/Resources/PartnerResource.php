@@ -56,6 +56,7 @@ class PartnerResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama Mitra')
                     ->searchable()
+                    ->limit(45)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('documents_count')
                     ->label('Total Dokumen')

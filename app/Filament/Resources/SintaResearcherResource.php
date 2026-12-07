@@ -66,6 +66,7 @@ class SintaResearcherResource extends Resource
                     ->label('Nama Peneliti')
                     ->description(fn ($record) => $record->study_program) // Menampilkan prodi di bawah nama
                     ->searchable()
+                    ->limit(35)
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('sinta_id')

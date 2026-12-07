@@ -82,10 +82,12 @@ class OrganizationMemberResource extends Resource
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama')
                     ->searchable()
+                    ->limit(35)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('position')
                     ->label('Jabatan')
                     ->searchable()
+                    ->limit(35)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('order')
                     ->label('Urutan')

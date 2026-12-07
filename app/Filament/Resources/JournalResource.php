@@ -67,6 +67,7 @@ class JournalResource extends Resource
                 Tables\Columns\TextColumn::make('title')
                     ->label('Nama Jurnal')
                     ->searchable()
+                    ->limit(40)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('external_url')
                     ->label('Link')

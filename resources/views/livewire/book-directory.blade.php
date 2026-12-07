@@ -1,6 +1,22 @@
 @section('title', 'Direktori Buku - litbangpemas')
 
-<div class="bg-gray-50 min-h-screen">
+<div class="bg-gray-50 min-h-screen"
+    x-data="{
+        showBookModal: false,
+        selectedBook: null,
+        openBook(raw) {
+            try {
+                this.selectedBook = JSON.parse(raw);
+                this.showBookModal = true;
+            } catch (e) {
+                this.selectedBook = null;
+            }
+        },
+        closeBook() {
+            this.showBookModal = false;
+        }
+    }"
+    @keydown.escape.window="closeBook()">
     <!-- 1. HERO SECTION -->
     <div
         class="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 pt-32 pb-20 text-center text-white border-b border-emerald-800/50 overflow-hidden">
@@ -58,12 +74,29 @@
             </div>
         </div>
 
-        <!-- Grid Buku -->
+        <!-- Grid Buku (Cover Interaktif + Modal Detail) -->
         @if ($books->count() > 0)
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5 sm:gap-6">
                 @foreach ($books as $book)
-                    <div
-                        class="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all duration-300 border border-gray-200 overflow-hidden flex flex-col group">
+                    @php
+                        $bookPayload = [
+                            'title' => $book->title,
+                            'author' => $book->author,
+                            'category' => $book->category ?? 'Buku Umum',
+                            'isbn' => $book->isbn,
+                            'publisher' => $book->publisher,
+                            'city' => $book->city,
+                            'year' => $book->year,
+                            'pages' => $book->pages,
+                            'cover_url' => $book->cover_image ? Storage::url($book->cover_image) : null,
+                            'gdrive_url' => ($book->gdrive_url && $book->show_gdrive_public) ? $book->gdrive_url : null,
+                        ];
+                    @endphp
+                    <button type="button"
+                        data-book="{{ json_encode($bookPayload, JSON_UNESCAPED_UNICODE) }}"
+                        @click="openBook($el.dataset.book)"
+                        title="Klik untuk melihat detail: {{ $book->title }}"
+                        class="group relative w-full text-left bg-white rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 hover:border-emerald-400 overflow-hidden transition-all duration-300 hover:-translate-y-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500">
 
                         <!-- Cover -->
                         <div class="aspect-[2/3] bg-gray-100 relative overflow-hidden">
@@ -71,82 +104,49 @@
                                 <img src="{{ Storage::url($book->cover_image) }}" alt="{{ $book->title }}"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             @else
-                                <div class="flex items-center justify-center h-full text-gray-400">
-                                    <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                <div class="flex flex-col items-center justify-center h-full p-4 text-center bg-gradient-to-br from-emerald-50 to-gray-100 text-emerald-900">
+                                    <svg class="w-10 h-10 text-emerald-500/70 mb-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
                                             d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
                                         </path>
                                     </svg>
+                                    <span class="text-xs font-bold leading-snug line-clamp-4">{{ $book->title }}</span>
                                 </div>
-                            @endif
-
-                            <!-- Badge GDrive (Jika tersedia & diizinkan tampil publik) -->
-                            @if ($book->gdrive_url && $book->show_gdrive_public)
-                                <a href="{{ $book->gdrive_url }}" target="_blank" rel="noopener noreferrer"
-                                    title="Tersedia di Google Drive"
-                                    class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-md border border-emerald-100 flex items-center gap-1 shadow-sm hover:bg-emerald-600 hover:text-white transition-colors z-10">
-                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                    </svg>
-                                    <span>GDrive</span>
-                                </a>
                             @endif
 
                             <!-- Badge Tahun -->
                             <div
-                                class="absolute top-3 right-3 bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-2.5 py-1 rounded-md">
+                                class="absolute top-2.5 right-2.5 bg-black/70 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-md z-10">
                                 {{ $book->year }}
                             </div>
-                        </div>
 
-                        <!-- Body -->
-                        <div class="p-5 flex-grow flex flex-col">
-                            <span class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1 block">
-                                {{ $book->category ?? 'Buku Umum' }}
-                            </span>
-                            <h3 class="text-base font-bold text-gray-900 mb-2 line-clamp-2 leading-snug group-hover:text-emerald-800 transition-colors"
-                                title="{{ $book->title }}">
-                                {{ $book->title }}
-                            </h3>
-                            <p class="text-xs text-gray-500 mb-4 line-clamp-2">
-                                <span class="font-semibold text-gray-700">Penulis:</span> {{ $book->author }}
-                            </p>
-
-                            <!-- Detail Bawah -->
+                            <!-- Overlay Hover: Penanda Dapat Diklik + Judul Lengkap -->
                             <div
-                                class="mt-auto pt-4 border-t border-gray-100 flex flex-col gap-1.5 text-xs text-gray-600">
-                                @if ($book->isbn)
-                                    <div class="flex justify-between">
-                                        <span class="text-gray-400">ISBN</span>
-                                        <span class="font-medium text-gray-800">{{ $book->isbn }}</span>
-                                    </div>
-                                @endif
-                                <div class="flex justify-between">
-                                    <span class="text-gray-400">Penerbit</span>
-                                    <span class="font-medium text-right max-w-[150px] truncate text-gray-800"
-                                        title="{{ $book->publisher }}">{{ $book->publisher ?? '-' }}</span>
+                                class="absolute inset-0 bg-gradient-to-t from-emerald-950/95 via-emerald-950/60 to-emerald-950/20 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 z-20">
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="inline-block bg-amber-400 text-emerald-950 text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                        {{ $book->category ?? 'Buku Umum' }}
+                                    </span>
+                                </div>
+
+                                <div class="space-y-2.5">
+                                    <p class="text-white text-xs sm:text-sm font-bold leading-snug">
+                                        {{ $book->title }}
+                                    </p>
+                                    <span
+                                        class="inline-flex items-center gap-1.5 bg-white text-emerald-900 font-semibold text-xs px-3 py-1.5 rounded-full shadow-md">
+                                        <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                        </svg>
+                                        Lihat Detail
+                                    </span>
                                 </div>
                             </div>
-
-                            <!-- Tombol Buka GDrive -->
-                            @if ($book->gdrive_url && $book->show_gdrive_public)
-                                <div class="mt-4 pt-3 border-t border-gray-100">
-                                    <a href="{{ $book->gdrive_url }}" target="_blank" rel="noopener noreferrer"
-                                        class="inline-flex items-center justify-center w-full gap-2 px-3 py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 rounded-xl text-xs font-semibold transition-all duration-200 shadow-2xs group/btn">
-                                        <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
-                                        </svg>
-                                        <span>Buka Google Drive</span>
-                                        <svg class="w-3 h-3 transition-transform group-hover/btn:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                                        </svg>
-                                    </a>
-                                </div>
-                            @endif
                         </div>
-                    </div>
+                    </button>
                 @endforeach
             </div>
 
@@ -167,5 +167,113 @@
             </div>
         @endif
 
+    </div>
+
+    <!-- Modal Detail Buku -->
+    <div x-show="showBookModal" x-cloak
+        x-transition:enter="transition ease-out duration-200"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-gray-950/70 backdrop-blur-xs"
+        @click.self="closeBook()"
+        role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+
+        <div x-show="showBookModal"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 scale-95 translate-y-2"
+            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+            x-transition:leave-end="opacity-0 scale-95 translate-y-2"
+            class="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl border border-gray-200 p-6 sm:p-8">
+
+            <!-- Tombol Tutup -->
+            <button type="button" @click="closeBook()" aria-label="Tutup modal detail buku"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 flex items-center justify-center transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <template x-if="selectedBook">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start">
+                    <!-- Cover Buku di Modal -->
+                    <div class="md:col-span-5">
+                        <div class="aspect-[2/3] rounded-2xl overflow-hidden bg-gray-100 border border-gray-200 shadow-sm max-w-[260px] mx-auto md:max-w-none">
+                            <template x-if="selectedBook.cover_url">
+                                <img :src="selectedBook.cover_url" :alt="selectedBook.title"
+                                    class="w-full h-full object-cover">
+                            </template>
+                            <template x-if="!selectedBook.cover_url">
+                                <div class="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-emerald-50 to-gray-100 text-emerald-800">
+                                    <svg class="w-12 h-12 text-emerald-500/70 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"
+                                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253">
+                                        </path>
+                                    </svg>
+                                    <span class="text-xs font-medium text-gray-500">Sampul belum tersedia</span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Detail Lengkap Buku -->
+                    <div class="md:col-span-7 pr-2 sm:pr-4">
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="inline-block bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider"
+                                x-text="selectedBook.category || 'Buku Umum'"></span>
+                            <span class="inline-block bg-gray-100 text-gray-700 border border-gray-200 text-xs font-semibold px-3 py-1 rounded-full"
+                                x-text="'Tahun ' + (selectedBook.year || '-')"></span>
+                        </div>
+
+                        <h2 id="book-modal-title"
+                            class="text-xl sm:text-2xl font-bold text-gray-950 leading-snug mb-3"
+                            x-text="selectedBook.title"></h2>
+
+                        <div class="mb-5 pb-5 border-b border-gray-100">
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Penulis / Author</p>
+                            <p class="text-sm text-gray-800 font-medium leading-relaxed" x-text="selectedBook.author || '-'"></p>
+                        </div>
+
+                        <dl class="grid grid-cols-2 gap-4 text-sm mb-6">
+                            <div>
+                                <dt class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">ISBN</dt>
+                                <dd class="font-semibold text-gray-800" x-text="selectedBook.isbn || '-'"></dd>
+                            </div>
+                            <div>
+                                <dt class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Penerbit</dt>
+                                <dd class="font-semibold text-gray-800" x-text="selectedBook.publisher || '-'"></dd>
+                            </div>
+                            <div>
+                                <dt class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Kota Terbit</dt>
+                                <dd class="font-semibold text-gray-800" x-text="selectedBook.city || '-'"></dd>
+                            </div>
+                            <div>
+                                <dt class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Jumlah Halaman</dt>
+                                <dd class="font-semibold text-gray-800"
+                                    x-text="selectedBook.pages ? selectedBook.pages + ' halaman' : '-'"></dd>
+                            </div>
+                        </dl>
+
+                        <!-- Tautan GDrive (Hanya tampil jika diizinkan publik) -->
+                        <template x-if="selectedBook.gdrive_url">
+                            <div class="pt-4 border-t border-gray-100">
+                                <a :href="selectedBook.gdrive_url" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center w-full sm:w-auto gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition-colors shadow-sm">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                    </svg>
+                                    <span>Buka Google Drive</span>
+                                </a>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
     </div>
 </div>

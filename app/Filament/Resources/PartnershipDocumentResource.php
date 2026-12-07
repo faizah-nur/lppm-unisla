@@ -105,6 +105,7 @@ class PartnershipDocumentResource extends Resource
                 Tables\Columns\TextColumn::make('partner.name')
                     ->label('Mitra')
                     ->searchable()
+                    ->limit(30)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Kerjasama')
@@ -121,6 +122,7 @@ class PartnershipDocumentResource extends Resource
                 Tables\Columns\TextColumn::make('document_number')
                     ->label('No. Dokumen')
                     ->default('-')
+                    ->limit(25)
                     ->searchable(),
                 Tables\Columns\TextColumn::make('status')
                     ->label('Status')

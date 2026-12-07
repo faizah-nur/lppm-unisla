@@ -79,6 +79,7 @@ class KknSchemeResource extends Resource
                 Tables\Columns\TextColumn::make('title')
                     ->label('Nama Skema')
                     ->searchable()
+                    ->limit(40)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('duration')
                     ->label('Durasi'),

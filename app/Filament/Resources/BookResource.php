@@ -158,6 +158,7 @@ class BookResource extends Resource
 
                 Tables\Columns\TextColumn::make('publisher')
                     ->label('Penerbit')
+                    ->limit(30)
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->defaultSort('year', 'desc')

@@ -56,98 +56,94 @@
                     </span>
                 </div>
 
-                <div wire:ignore class="relative h-64 w-full mt-auto"
-                    x-data
-                    x-init="
-                        if (typeof Chart !== 'undefined') {
-                            const canvas = $refs.hkiRecapChart;
-                            const existing = Chart.getChart(canvas);
-                            if (existing) existing.destroy();
-
-                            const ctx = canvas.getContext('2d');
-                            const gradient = ctx.createLinearGradient(0, 0, 0, 240);
-                            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
-                            gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
-
-                            const labels = {{ \Illuminate\Support\Js::from($chartLabels) }};
-                            const totals = {{ \Illuminate\Support\Js::from($chartTotals) }};
-                            const hakCipta = {{ \Illuminate\Support\Js::from($chartHakCipta) }};
-                            const paten = {{ \Illuminate\Support\Js::from($chartPaten) }};
-                            const lainnya = {{ \Illuminate\Support\Js::from($chartLainnya) }};
-
-                            new Chart(ctx, {
-                                type: 'line',
-                                data: {
-                                    labels,
-                                    datasets: [{
-                                        label: 'Total HKI',
-                                        data: totals,
-                                        borderColor: '#10b981',
-                                        backgroundColor: gradient,
-                                        borderWidth: 2.5,
-                                        tension: 0.4,
-                                        fill: true,
-                                        pointRadius: 2.5,
-                                        pointHoverRadius: 6,
-                                        pointBackgroundColor: '#10b981',
-                                        pointBorderColor: '#ffffff',
-                                        pointBorderWidth: 2
-                                    }]
-                                },
-                                options: {
-                                    responsive: true,
-                                    maintainAspectRatio: false,
-                                    interaction: {
-                                        mode: 'index',
-                                        intersect: false
-                                    },
-                                    plugins: {
-                                        legend: { display: false },
-                                        tooltip: {
-                                            backgroundColor: 'rgba(17, 24, 39, 0.92)',
-                                            padding: 10,
-                                            cornerRadius: 10,
-                                            callbacks: {
-                                                afterBody: (items) => {
-                                                    const i = items[0]?.dataIndex ?? 0;
-                                                    const lines = [
-                                                        'Hak Cipta: ' + (hakCipta[i] ?? 0),
-                                                        'Paten: ' + (paten[i] ?? 0)
-                                                    ];
-                                                    if ((lainnya[i] ?? 0) > 0) {
-                                                        lines.push('Lainnya: ' + lainnya[i]);
-                                                    }
-                                                    return lines;
-                                                }
+                <div wire:ignore class="relative h-64 w-full mt-auto" x-data x-init="if (typeof Chart !== 'undefined') {
+                    const canvas = $refs.hkiRecapChart;
+                    const existing = Chart.getChart(canvas);
+                    if (existing) existing.destroy();
+                
+                    const ctx = canvas.getContext('2d');
+                    const gradient = ctx.createLinearGradient(0, 0, 0, 240);
+                    gradient.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
+                    gradient.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+                
+                    const labels = {{ \Illuminate\Support\Js::from($chartLabels) }};
+                    const totals = {{ \Illuminate\Support\Js::from($chartTotals) }};
+                    const hakCipta = {{ \Illuminate\Support\Js::from($chartHakCipta) }};
+                    const paten = {{ \Illuminate\Support\Js::from($chartPaten) }};
+                    const lainnya = {{ \Illuminate\Support\Js::from($chartLainnya) }};
+                
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels,
+                            datasets: [{
+                                label: 'Total HKI',
+                                data: totals,
+                                borderColor: '#10b981',
+                                backgroundColor: gradient,
+                                borderWidth: 2.5,
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 2.5,
+                                pointHoverRadius: 6,
+                                pointBackgroundColor: '#10b981',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: {
+                                mode: 'index',
+                                intersect: false
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(17, 24, 39, 0.92)',
+                                    padding: 10,
+                                    cornerRadius: 10,
+                                    callbacks: {
+                                        afterBody: (items) => {
+                                            const i = items[0]?.dataIndex ?? 0;
+                                            const lines = [
+                                                'Hak Cipta: ' + (hakCipta[i] ?? 0),
+                                                'Paten: ' + (paten[i] ?? 0)
+                                            ];
+                                            if ((lainnya[i] ?? 0) > 0) {
+                                                lines.push('Lainnya: ' + lainnya[i]);
                                             }
-                                        }
-                                    },
-                                    scales: {
-                                        y: {
-                                            beginAtZero: true,
-                                            border: { display: false, dash: [4, 4] },
-                                            grid: {
-                                                color: 'rgba(229, 231, 235, 0.8)'
-                                            },
-                                            ticks: {
-                                                precision: 0,
-                                                color: '#9ca3af',
-                                                font: { size: 11 }
-                                            }
-                                        },
-                                        x: {
-                                            border: { display: false },
-                                            grid: { display: false },
-                                            ticks: {
-                                                color: '#6b7280',
-                                                font: { size: 11 }
-                                            }
+                                            return lines;
                                         }
                                     }
                                 }
-                            });
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    border: { display: false, dash: [4, 4] },
+                                    grid: {
+                                        color: 'rgba(229, 231, 235, 0.8)'
+                                    },
+                                    ticks: {
+                                        precision: 0,
+                                        color: '#9ca3af',
+                                        font: { size: 11 }
+                                    }
+                                },
+                                x: {
+                                    border: { display: false },
+                                    grid: { display: false },
+                                    ticks: {
+                                        color: '#6b7280',
+                                        font: { size: 11 }
+                                    }
+                                }
+                            }
                         }
-                    ">
+                    });
+                }">
                     <canvas x-ref="hkiRecapChart"></canvas>
                 </div>
             </div>
@@ -158,75 +154,72 @@
                 <p class="text-xs text-gray-500 mb-4">Semua karya HKI tercatat</p>
 
                 @if (array_sum($donutValues) > 0)
-                    <div wire:ignore class="relative flex-grow flex items-center justify-center h-64"
-                        x-data
-                        x-init="
-                            if (typeof Chart !== 'undefined') {
-                                const canvas = $refs.hkiDonutChart;
-                                const existing = Chart.getChart(canvas);
-                                if (existing) existing.destroy();
-
-                                const donutLabels = {{ \Illuminate\Support\Js::from($donutLabels) }};
-                                const donutValues = {{ \Illuminate\Support\Js::from($donutValues) }};
-                                const donutColors = {{ \Illuminate\Support\Js::from($donutColors) }};
-
-                                const percentLabelPlugin = {
-                                    id: 'percentLabelPlugin',
-                                    afterDatasetsDraw(chart) {
-                                        const { ctx, data } = chart;
-                                        const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
-                                        if (!total) return;
-
-                                        ctx.save();
-                                        chart.getDatasetMeta(0).data.forEach((arc, index) => {
-                                            const value = data.datasets[0].data[index];
-                                            const pct = Math.round((value / total) * 100);
-                                            if (pct < 4) return;
-                                            const pos = arc.tooltipPosition();
-                                            ctx.fillStyle = '#ffffff';
-                                            ctx.font = 'bold 11px sans-serif';
-                                            ctx.textAlign = 'center';
-                                            ctx.textBaseline = 'middle';
-                                            ctx.fillText(pct + '%', pos.x, pos.y);
-                                        });
-                                        ctx.restore();
-                                    }
-                                };
-
-                                new Chart(canvas.getContext('2d'), {
-                                    type: 'doughnut',
-                                    data: {
-                                        labels: donutLabels,
-                                        datasets: [{
-                                            data: donutValues,
-                                            backgroundColor: donutColors,
-                                            borderColor: '#ffffff',
-                                            borderWidth: 2,
-                                            hoverOffset: 4
-                                        }]
-                                    },
-                                    options: {
-                                        responsive: true,
-                                        maintainAspectRatio: false,
-                                        cutout: '64%',
-                                        plugins: {
-                                            legend: {
-                                                position: 'bottom',
-                                                labels: {
-                                                    usePointStyle: true,
-                                                    pointStyle: 'circle',
-                                                    boxWidth: 8,
-                                                    padding: 14,
-                                                    color: '#4b5563',
-                                                    font: { size: 12 }
-                                                }
+                    <div wire:ignore class="relative flex-grow flex items-center justify-center h-64" x-data
+                        x-init="if (typeof Chart !== 'undefined') {
+                            const canvas = $refs.hkiDonutChart;
+                            const existing = Chart.getChart(canvas);
+                            if (existing) existing.destroy();
+                        
+                            const donutLabels = {{ \Illuminate\Support\Js::from($donutLabels) }};
+                            const donutValues = {{ \Illuminate\Support\Js::from($donutValues) }};
+                            const donutColors = {{ \Illuminate\Support\Js::from($donutColors) }};
+                        
+                            const percentLabelPlugin = {
+                                id: 'percentLabelPlugin',
+                                afterDatasetsDraw(chart) {
+                                    const { ctx, data } = chart;
+                                    const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                    if (!total) return;
+                        
+                                    ctx.save();
+                                    chart.getDatasetMeta(0).data.forEach((arc, index) => {
+                                        const value = data.datasets[0].data[index];
+                                        const pct = Math.round((value / total) * 100);
+                                        if (pct < 4) return;
+                                        const pos = arc.tooltipPosition();
+                                        ctx.fillStyle = '#ffffff';
+                                        ctx.font = 'bold 11px sans-serif';
+                                        ctx.textAlign = 'center';
+                                        ctx.textBaseline = 'middle';
+                                        ctx.fillText(pct + '%', pos.x, pos.y);
+                                    });
+                                    ctx.restore();
+                                }
+                            };
+                        
+                            new Chart(canvas.getContext('2d'), {
+                                type: 'doughnut',
+                                data: {
+                                    labels: donutLabels,
+                                    datasets: [{
+                                        data: donutValues,
+                                        backgroundColor: donutColors,
+                                        borderColor: '#ffffff',
+                                        borderWidth: 2,
+                                        hoverOffset: 4
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    cutout: '64%',
+                                    plugins: {
+                                        legend: {
+                                            position: 'bottom',
+                                            labels: {
+                                                usePointStyle: true,
+                                                pointStyle: 'circle',
+                                                boxWidth: 8,
+                                                padding: 14,
+                                                color: '#4b5563',
+                                                font: { size: 12 }
                                             }
                                         }
-                                    },
-                                    plugins: [percentLabelPlugin]
-                                });
-                            }
-                        ">
+                                    }
+                                },
+                                plugins: [percentLabelPlugin]
+                            });
+                        }">
                         <canvas x-ref="hkiDonutChart"></canvas>
                     </div>
                 @else
@@ -406,7 +399,8 @@
                             @if ($hki->gdrive_url && $hki->show_gdrive_public)
                                 <a href="{{ $hki->gdrive_url }}" target="_blank" rel="noopener noreferrer"
                                     class="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition-colors">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
                                         </path>

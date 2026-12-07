@@ -69,7 +69,8 @@
         <!-- Card Meta Informasi & Aksi -->
         <div class="bg-white rounded-3xl shadow-xl shadow-emerald-950/5 border border-gray-100 p-6 sm:p-8 mb-8">
             <!-- Meta Grid -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-6 {{ ($hki->gdrive_url && $hki->show_gdrive_public) || $hki->pdki_url ? 'pb-6 border-b border-gray-100' : '' }}">
+            <div
+                class="grid grid-cols-2 md:grid-cols-4 gap-6 {{ ($hki->gdrive_url && $hki->show_gdrive_public) || $hki->pdki_url ? 'pb-6 border-b border-gray-100' : '' }}">
                 <div>
                     <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-1">Nomor Pencatatan</p>
                     <p class="text-sm font-semibold text-gray-800">{{ $hki->nomor_permohonan ?? '-' }}</p>
@@ -110,7 +111,8 @@
                             <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                                    d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14">
+                                </path>
                             </svg>
                             Lihat di PDKI DJKI
                         </a>
@@ -138,7 +140,9 @@
                 </div>
 
                 @php
-                    $pemegangList = array_values(array_filter(array_map('trim', explode(';', $hki->pemegang_paten ?? ''))));
+                    $pemegangList = array_values(
+                        array_filter(array_map('trim', explode(';', $hki->pemegang_paten ?? ''))),
+                    );
                     $inventorList = array_values(array_filter(array_map('trim', explode(';', $hki->inventor ?? ''))));
                 @endphp
 
@@ -146,7 +150,8 @@
                 <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 sm:p-8 space-y-6">
                     <div>
                         <h3 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                             </svg>
@@ -155,8 +160,10 @@
                         @if (count($pemegangList) > 0)
                             <ul class="space-y-2">
                                 @foreach ($pemegangList as $pemegang)
-                                    <li class="flex items-start gap-2.5 text-sm text-gray-700 bg-gray-50 px-3.5 py-2.5 rounded-xl border border-gray-100">
-                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                    <li
+                                        class="flex items-start gap-2.5 text-sm text-gray-700 bg-gray-50 px-3.5 py-2.5 rounded-xl border border-gray-100">
+                                        <span
+                                            class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                                             {{ $loop->iteration }}
                                         </span>
                                         <span class="font-medium">{{ $pemegang }}</span>
@@ -170,7 +177,8 @@
 
                     <div class="pt-4 border-t border-gray-100">
                         <h3 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
@@ -179,8 +187,10 @@
                         @if (count($inventorList) > 0)
                             <ul class="space-y-2">
                                 @foreach ($inventorList as $inventor)
-                                    <li class="flex items-start gap-2.5 text-sm text-gray-700 bg-gray-50 px-3.5 py-2.5 rounded-xl border border-gray-100">
-                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                    <li
+                                        class="flex items-start gap-2.5 text-sm text-gray-700 bg-gray-50 px-3.5 py-2.5 rounded-xl border border-gray-100">
+                                        <span
+                                            class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                                             {{ $loop->iteration }}
                                         </span>
                                         <span class="font-medium">{{ $inventor }}</span>

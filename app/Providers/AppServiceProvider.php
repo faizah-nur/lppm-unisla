@@ -8,6 +8,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Notifications\Actions\Action as NotificationAction;
 use Filament\Tables\Columns\ImageColumn;
+use Filament\Tables\Columns\TextColumn;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Component;
 use Livewire\Livewire;
@@ -45,6 +46,25 @@ class AppServiceProvider extends ServiceProvider
 
         ImageColumn::configureUsing(function (ImageColumn $column): void {
             $column->disk('public');
+        });
+
+        // Tampilkan tooltip teks penuh saat hover jika kolom TextColumn terpotong oleh limit()
+        TextColumn::configureUsing(function (TextColumn $column): void {
+            $column->tooltip(function (TextColumn $col): ?string {
+                $limit = $col->getCharacterLimit();
+                if (! $limit) {
+                    return null;
+                }
+
+                $state = $col->getState();
+                if (! is_scalar($state) && ! ($state instanceof \Stringable)) {
+                    return null;
+                }
+
+                $text = (string) $state;
+
+                return mb_strlen($text) > $limit ? $text : null;
+            });
         });
 
         // Catat target halaman user aktif saat Livewire merender halaman Filament

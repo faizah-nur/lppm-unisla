@@ -60,8 +60,7 @@ class ProfileResource extends Resource
                 // Kita tampilkan potongan teks Visi sebagai representasi data
                 Tables\Columns\TextColumn::make('vision')
                     ->label('Visi')
-                    ->limit(50)
-                    ->wrap(),
+                    ->limit(50),
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('Terakhir Diperbarui')
                     ->dateTime(),

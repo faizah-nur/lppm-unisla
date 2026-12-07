@@ -108,8 +108,7 @@ class ServiceResource extends Resource
                     ->label('Judul Dokumen')
                     ->searchable()
                     ->weight('medium')
-                    ->wrap()
-                    ->extraAttributes(['style' => 'min-width: 240px;']),
+                    ->limit(45),
                 Tables\Columns\TextColumn::make('category')
                     ->label('Kategori')
                     ->badge()

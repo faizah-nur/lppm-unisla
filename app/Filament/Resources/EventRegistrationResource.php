@@ -64,6 +64,7 @@ class EventRegistrationResource extends Resource
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Nama Lengkap')
                     ->searchable()
+                    ->limit(35)
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('nip_nidn')
@@ -72,6 +73,7 @@ class EventRegistrationResource extends Resource
 
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
+                    ->limit(30)
                     ->searchable(),
 
                 Tables\Columns\IconColumn::make('is_certified')

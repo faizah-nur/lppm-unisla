@@ -152,6 +152,7 @@ class KknFlowResource extends Resource
                 Tables\Columns\TextColumn::make('scheme_name')
                     ->label('Skema')
                     ->searchable()
+                    ->limit(30)
                     ->sortable(),
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Alur')

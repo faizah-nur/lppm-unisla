@@ -97,7 +97,7 @@ class KknStepResource extends Resource
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Langkah')
                     ->searchable()
-                    ->wrap(),
+                    ->limit(40),
                 Tables\Columns\TextColumn::make('year')
                     ->label('Tahun')
                     ->badge()

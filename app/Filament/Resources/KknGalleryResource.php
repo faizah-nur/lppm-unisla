@@ -168,7 +168,7 @@ class KknGalleryResource extends Resource
                     ->label('Nama Kegiatan')
                     ->searchable()
                     ->weight('medium')
-                    ->wrap(),
+                    ->limit(45),
                 Tables\Columns\TextColumn::make('category')
                     ->label('Kategori')
                     ->badge()

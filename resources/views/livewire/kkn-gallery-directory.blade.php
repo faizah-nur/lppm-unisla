@@ -89,7 +89,8 @@
                 @foreach ($categoryGroups as $group)
                     @php
                         $item = $group['item'];
-                        $detailParams = $filterYear !== '' ? ['id' => $item->id, 'year' => $filterYear] : ['id' => $item->id];
+                        $detailParams =
+                            $filterYear !== '' ? ['id' => $item->id, 'year' => $filterYear] : ['id' => $item->id];
                     @endphp
                     <a href="{{ route('kkn.galeri.detail', $detailParams) }}" wire:navigate
                         class="group bg-white rounded-2xl overflow-hidden border border-gray-200/90 shadow-2xs hover:shadow-xl hover:border-emerald-300 hover:-translate-y-0.5 transition-all duration-300 flex flex-col">
@@ -140,8 +141,7 @@
                                 <span
                                     class="inline-flex items-center gap-1 font-semibold text-emerald-700 group-hover:gap-1.5 transition-all">
                                     Lihat Galeri
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M9 5l7 7-7 7"></path>
                                     </svg>
