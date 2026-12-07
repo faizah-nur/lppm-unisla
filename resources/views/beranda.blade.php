@@ -216,200 +216,186 @@
         </div>
     </section>
 
-    <!-- 4. EKOSISTEM & DIREKTORI LAYANAN LPPM -->
-    <section class="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12">
-            <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-emerald-600 mb-3">
-                Portal Terpadu
-            </span>
-            <h2 class="text-3xl md:text-4xl font-bold text-emerald-950 mb-4">Direktori &amp; Layanan LPPM</h2>
-            <p class="text-gray-600 max-w-2xl mx-auto">
-                Akses cepat ke basis data penelitian, pengabdian kepada masyarakat, publikasi ilmiah, produk inovasi, KKN, serta dokumen layanan resmi.
-            </p>
+    <!-- 4. EKOSISTEM & DIREKTORI LAYANAN LPPM (Mengalir Dinamis) -->
+    @php
+        $portalDirectories = [
+            [
+                'title' => 'Hibah Penelitian',
+                'badge' => number_format($researchGrantCount) . ' Judul',
+                'description' => 'Rekapitulasi hibah penelitian internal, eksternal dalam negeri, dan kolaborasi internasional dosen UNISLA.',
+                'url' => route('penelitian.internal'),
+                'cta' => 'Jelajahi Penelitian',
+                'icon' => 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
+            ],
+            [
+                'title' => 'Pengabdian Masyarakat',
+                'badge' => number_format($communityGrantCount) . ' Judul',
+                'description' => 'Program pemberdayaan dan implementasi iptek kepada masyarakat mitra berbasis skema internal maupun eksternal.',
+                'url' => route('pengabdian.internal'),
+                'cta' => 'Jelajahi Pengabdian',
+                'icon' => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z',
+            ],
+            [
+                'title' => 'Publikasi & Kekayaan Intelektual',
+                'badge' => number_format($publicationCount) . ' Karya',
+                'description' => number_format($journalCount) . ' Jurnal Aktif · ' . number_format($hkiCount) . ' HKI · ' . number_format($bookCount) . ' Buku ber-ISBN terbitan sivitas akademika.',
+                'url' => null,
+                'links' => [
+                    ['label' => 'Jurnal', 'url' => route('publikasi.jurnal')],
+                    ['label' => 'HKI', 'url' => route('publikasi.hki')],
+                    ['label' => 'Buku', 'url' => route('publikasi.buku')],
+                ],
+                'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
+            ],
+            [
+                'title' => 'Produk & Jasa Inovasi',
+                'badge' => number_format($productCount) . ' Produk',
+                'description' => 'Karya hilirisasi riset, teknologi tepat guna, dan layanan keahlian dosen serta mahasiswa yang siap dimanfaatkan.',
+                'url' => route('produk.directory'),
+                'cta' => 'Lihat Produk & Jasa',
+                'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+            ],
+            [
+                'title' => 'Kuliah Kerja Nyata (KKN)',
+                'badge' => number_format($kknFlowCount) . ' Skema · ' . number_format($kknGalleryCount) . ' Galeri',
+                'description' => 'Informasi alur pendaftaran, skema kegiatan, berita terbaru, dan dokumentasi pengabdian mahasiswa di lapangan.',
+                'url' => route('kkn.alur'),
+                'cta' => 'Akses Portal KKN',
+                'icon' => 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+            ],
+            [
+                'title' => 'Layanan & Unduhan',
+                'badge' => number_format($serviceCount) . ' Dokumen',
+                'description' => 'Pusat unduhan dokumen panduan, RENSTRA, formulir pengajuan, serta layanan administrasi riset & pengabdian.',
+                'url' => route('layanan'),
+                'cta' => 'Buka Pusat Unduhan',
+                'icon' => 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4',
+            ],
+        ];
+    @endphp
+
+    <section class="py-16 overflow-hidden" x-data="{ paused: false }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-emerald-600 mb-2">
+                        <span class="w-5 h-0.5 bg-amber-500 rounded-full"></span>
+                        <span>Portal Terpadu</span>
+                    </div>
+                    <h2 class="text-3xl md:text-4xl font-bold text-emerald-950">Direktori &amp; Layanan LPPM</h2>
+                    <p class="text-gray-600 max-w-2xl mt-2">
+                        Akses cepat ke basis data penelitian, pengabdian kepada masyarakat, publikasi ilmiah, produk inovasi, KKN, serta dokumen layanan resmi.
+                    </p>
+                </div>
+
+                <button type="button" @click="paused = !paused"
+                    class="inline-flex items-center gap-2 self-start md:self-auto px-4 py-2 rounded-xl bg-white border border-gray-200 hover:border-emerald-300 text-xs font-semibold text-gray-700 hover:text-emerald-700 shadow-2xs transition-colors cursor-pointer">
+                    <svg x-show="!paused" class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <svg x-show="paused" x-cloak class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span x-text="paused ? 'Lanjutkan Aliran' : 'Jeda Aliran'"></span>
+                </button>
+            </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Hibah Penelitian -->
-            <a href="{{ route('penelitian.internal') }}" wire:navigate
-                class="bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 group flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                    <div
-                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ number_format($researchGrantCount) }} Judul
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-emerald-950 mb-2 group-hover:text-emerald-700 transition-colors">
-                    Hibah Penelitian
-                </h3>
-                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
-                    Rekapitulasi hibah penelitian internal, eksternal dalam negeri, dan kolaborasi internasional dosen UNISLA.
-                </p>
-                <span class="mt-auto inline-flex items-center gap-1.5 text-emerald-700 font-semibold text-sm group-hover:gap-2.5 transition-all">
-                    Jelajahi Penelitian
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </span>
-            </a>
+        <style>
+            @keyframes portal-marquee {
+                0% {
+                    transform: translate3d(0, 0, 0);
+                }
+                100% {
+                    transform: translate3d(-50%, 0, 0);
+                }
+            }
 
-            <!-- Pengabdian Masyarakat -->
-            <a href="{{ route('pengabdian.internal') }}" wire:navigate
-                class="bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 group flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                    <div
-                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ number_format($communityGrantCount) }} Judul
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-emerald-950 mb-2 group-hover:text-emerald-700 transition-colors">
-                    Pengabdian Masyarakat
-                </h3>
-                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
-                    Program pemberdayaan dan implementasi iptek kepada masyarakat mitra berbasis skema internal maupun eksternal.
-                </p>
-                <span class="mt-auto inline-flex items-center gap-1.5 text-emerald-700 font-semibold text-sm group-hover:gap-2.5 transition-all">
-                    Jelajahi Pengabdian
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </span>
-            </a>
+            .portal-marquee-track {
+                display: flex;
+                width: max-content;
+                animation: portal-marquee 42s linear infinite;
+                will-change: transform;
+            }
 
-            <!-- Jurnal, HKI & Buku -->
-            <div
-                class="bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 group flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                    <div
-                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                        </svg>
+            .portal-marquee-wrap:hover .portal-marquee-track,
+            .portal-marquee-wrap:focus-within .portal-marquee-track,
+            .portal-marquee-track.is-paused {
+                animation-play-state: paused;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .portal-marquee-wrap {
+                    overflow-x: auto;
+                }
+                .portal-marquee-track {
+                    animation: none;
+                }
+                .portal-marquee-clone {
+                    display: none;
+                }
+            }
+        </style>
+
+        <div class="relative max-w-[1440px] mx-auto portal-marquee-wrap overflow-hidden py-2">
+            <!-- Fade halus di sisi kiri & kanan -->
+            <div class="hidden sm:block pointer-events-none absolute inset-y-0 left-0 w-16 md:w-24 bg-gradient-to-r from-gray-50 to-transparent z-10"></div>
+            <div class="hidden sm:block pointer-events-none absolute inset-y-0 right-0 w-16 md:w-24 bg-gradient-to-l from-gray-50 to-transparent z-10"></div>
+
+            <div class="portal-marquee-track" :class="{ 'is-paused': paused }">
+                @foreach ([false, true] as $isClone)
+                    <div class="flex shrink-0 gap-6 pr-6 {{ $isClone ? 'portal-marquee-clone' : '' }}"
+                        @if ($isClone) aria-hidden="true" @endif>
+                        @foreach ($portalDirectories as $portal)
+                            <div
+                                class="w-[300px] sm:w-[340px] shrink-0 bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 hover:-translate-y-1 transition-all duration-300 group flex flex-col">
+                                <div class="flex items-center justify-between mb-5">
+                                    <div
+                                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="{{ $portal['icon'] }}" />
+                                        </svg>
+                                    </div>
+                                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
+                                        {{ $portal['badge'] }}
+                                    </span>
+                                </div>
+
+                                <h3 class="text-xl font-bold text-emerald-950 mb-2 group-hover:text-emerald-700 transition-colors">
+                                    {{ $portal['title'] }}
+                                </h3>
+
+                                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
+                                    {{ $portal['description'] }}
+                                </p>
+
+                                @if (! empty($portal['links']))
+                                    <div class="mt-auto flex flex-wrap gap-2">
+                                        @foreach ($portal['links'] as $subLink)
+                                            <a href="{{ $subLink['url'] }}" wire:navigate
+                                                @if ($isClone) tabindex="-1" @endif
+                                                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white transition-colors">
+                                                {{ $subLink['label'] }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <a href="{{ $portal['url'] }}" wire:navigate
+                                        @if ($isClone) tabindex="-1" @endif
+                                        class="mt-auto inline-flex items-center gap-1.5 text-emerald-700 font-semibold text-sm hover:text-emerald-800 group-hover:gap-2.5 transition-all">
+                                        {{ $portal['cta'] }}
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                        </svg>
+                                    </a>
+                                @endif
+                            </div>
+                        @endforeach
                     </div>
-                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ number_format($publicationCount) }} Karya
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-emerald-950 mb-2">
-                    Publikasi &amp; Kekayaan Intelektual
-                </h3>
-                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
-                    {{ number_format($journalCount) }} Jurnal Aktif &middot; {{ number_format($hkiCount) }} HKI &middot; {{ number_format($bookCount) }} Buku ber-ISBN terbitan sivitas akademika.
-                </p>
-                <div class="mt-auto flex flex-wrap gap-2">
-                    <a href="{{ route('publikasi.jurnal') }}" wire:navigate
-                        class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white transition-colors">
-                        Jurnal
-                    </a>
-                    <a href="{{ route('publikasi.hki') }}" wire:navigate
-                        class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white transition-colors">
-                        HKI
-                    </a>
-                    <a href="{{ route('publikasi.buku') }}" wire:navigate
-                        class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white transition-colors">
-                        Buku
-                    </a>
-                </div>
+                @endforeach
             </div>
-
-            <!-- Produk & Jasa Inovasi -->
-            <a href="{{ route('produk.directory') }}" wire:navigate
-                class="bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 group flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                    <div
-                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ number_format($productCount) }} Produk
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-emerald-950 mb-2 group-hover:text-emerald-700 transition-colors">
-                    Produk &amp; Jasa Inovasi
-                </h3>
-                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
-                    Karya hilirisasi riset, teknologi tepat guna, dan layanan keahlian dosen serta mahasiswa yang siap dimanfaatkan.
-                </p>
-                <span class="mt-auto inline-flex items-center gap-1.5 text-emerald-700 font-semibold text-sm group-hover:gap-2.5 transition-all">
-                    Lihat Produk &amp; Jasa
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </span>
-            </a>
-
-            <!-- Program KKN -->
-            <a href="{{ route('kkn.alur') }}" wire:navigate
-                class="bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 group flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                    <div
-                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ number_format($kknFlowCount) }} Skema &middot; {{ number_format($kknGalleryCount) }} Galeri
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-emerald-950 mb-2 group-hover:text-emerald-700 transition-colors">
-                    Kuliah Kerja Nyata (KKN)
-                </h3>
-                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
-                    Informasi alur pendaftaran, skema kegiatan, berita terbaru, dan dokumentasi pengabdian mahasiswa di lapangan.
-                </p>
-                <span class="mt-auto inline-flex items-center gap-1.5 text-emerald-700 font-semibold text-sm group-hover:gap-2.5 transition-all">
-                    Akses Portal KKN
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </span>
-            </a>
-
-            <!-- Layanan & Unduhan -->
-            <a href="{{ route('layanan') }}" wire:navigate
-                class="bg-white p-7 rounded-3xl shadow-sm border border-emerald-100/80 hover:shadow-lg hover:border-emerald-300 transition-all duration-300 group flex flex-col">
-                <div class="flex items-center justify-between mb-5">
-                    <div
-                        class="inline-flex items-center justify-center p-3 bg-emerald-50 rounded-2xl text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                        </svg>
-                    </div>
-                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">
-                        {{ number_format($serviceCount) }} Dokumen
-                    </span>
-                </div>
-                <h3 class="text-xl font-bold text-emerald-950 mb-2 group-hover:text-emerald-700 transition-colors">
-                    Layanan &amp; Unduhan
-                </h3>
-                <p class="text-gray-600 text-sm mb-5 leading-relaxed">
-                    Pusat unduhan dokumen panduan, RENSTRA, formulir pengajuan, serta layanan administrasi riset &amp; pengabdian.
-                </p>
-                <span class="mt-auto inline-flex items-center gap-1.5 text-emerald-700 font-semibold text-sm group-hover:gap-2.5 transition-all">
-                    Buka Pusat Unduhan
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                    </svg>
-                </span>
-            </a>
         </div>
     </section>
 

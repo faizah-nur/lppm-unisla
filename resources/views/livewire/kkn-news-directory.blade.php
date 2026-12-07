@@ -125,7 +125,8 @@
                                         <span>{{ \Carbon\Carbon::parse($item->published_at)->translatedFormat('d F Y') }}</span>
                                     </div>
 
-                                    <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate class="block">
+                                    <a href="{{ route('kkn.informasi.detail', $item->id) }}" wire:navigate
+                                        class="block">
                                         <h3
                                             class="text-xl font-bold text-gray-900 mb-3 line-clamp-2 leading-snug group-hover:text-emerald-700 transition-colors">
                                             {{ $item->title }}
