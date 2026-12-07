@@ -19,7 +19,6 @@ use App\Filament\Resources\PartnerResource;
 use App\Filament\Resources\PartnershipDocumentResource;
 use App\Filament\Resources\ProductResource;
 use App\Filament\Resources\ProfileResource;
-use App\Filament\Resources\ResearchFocusResource;
 use App\Filament\Resources\ServiceResource;
 use App\Filament\Resources\SintaResearcherResource;
 use Illuminate\Database\Eloquent\Model;
@@ -161,10 +160,6 @@ class AdminUserPageResolver
             ProfileResource::class => [
                 'label' => 'Halaman Profil',
                 'directory' => fn (): string => route('profil'),
-            ],
-            ResearchFocusResource::class => [
-                'label' => 'Halaman Beranda',
-                'directory' => fn (): string => url('/'),
             ],
             ServiceResource::class => [
                 'label' => 'Halaman Layanan & Unduhan',
