@@ -16,5 +16,6 @@ class Book extends Model
     protected $casts = [
         'year' => 'integer',
         'pages' => 'integer',
+        'show_gdrive_public' => 'boolean',
     ];
 }

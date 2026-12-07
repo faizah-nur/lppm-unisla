@@ -6,6 +6,7 @@ use App\Filament\Resources\BookResource\Pages;
 use App\Models\Book;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -39,13 +40,20 @@ class BookResource extends Resource
 
                         Forms\Components\Select::make('category')
                             ->label('Kategori Buku')
-                            ->options([
-                                'Buku Referensi' => 'Buku Referensi',
-                                'Buku Monograf' => 'Buku Monograf',
-                                'Buku Ajar' => 'Buku Ajar',
-                                'Buku Umum' => 'Buku Umum',
+                            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
+                            ->searchable()
+                            ->optionsLimit(100)
+                            ->placeholder('Pilih Kategori')
+                            ->createOptionForm([
+                                Forms\Components\TextInput::make('category')
+                                    ->label('Nama Kategori Baru')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Buku Panduan'),
                             ])
-                            ->placeholder('Pilih Kategori'),
+                            ->createOptionModalHeading('Tambah Kategori Baru')
+                            ->createOptionUsing(fn (array $data): string => trim($data['category']))
+                            ->helperText('Pilih kategori atau klik + untuk menambah kategori baru.'),
 
                         Forms\Components\TextInput::make('title')
                             ->label('Judul Buku')
@@ -56,7 +64,8 @@ class BookResource extends Resource
                             ->label('Penulis / Author')
                             ->required()
                             ->rows(2)
-                            ->helperText('Gunakan tanda koma (,) untuk memisahkan nama penulis jika lebih dari satu.')
+                            ->placeholder('Contoh: Dr. Budi Santoso, M.Kom.; Siti Aminah, S.T., M.T.')
+                            ->helperText('Gunakan tanda titik koma (;) untuk memisahkan nama penulis jika lebih dari satu.')
                             ->columnSpanFull(),
 
                         Forms\Components\TextInput::make('publisher')
@@ -82,8 +91,18 @@ class BookResource extends Resource
                             ->label('Tautan Google Drive')
                             ->url()
                             ->placeholder('https://drive.google.com/file/d/...')
-                            ->helperText('Tautan Google Drive untuk membaca atau mengunduh buku (opsional).')
-                            ->columnSpanFull(),
+                            ->helperText('Tautan Google Drive untuk membaca atau mengunduh buku (opsional).'),
+
+                        Forms\Components\Select::make('show_gdrive_public')
+                            ->label('Visibilitas Link Google Drive')
+                            ->options([
+                                0 => 'Hanya di Admin',
+                                1 => 'Tampilkan ke Halaman User',
+                            ])
+                            ->default(0)
+                            ->formatStateUsing(fn ($state): int => $state ? 1 : 0)
+                            ->selectablePlaceholder(false)
+                            ->helperText('Atur apakah link Google Drive ditampilkan ke pengunjung website atau hanya di tabel admin.'),
 
                         Forms\Components\FileUpload::make('cover_image')
                             ->label('Cover Buku')
@@ -132,6 +151,11 @@ class BookResource extends Resource
                     ->boolean()
                     ->getStateUsing(fn ($record) => filled($record->gdrive_url)),
 
+                Tables\Columns\IconColumn::make('show_gdrive_public')
+                    ->label('Tampil Publik')
+                    ->boolean()
+                    ->tooltip(fn (Book $record): string => $record->show_gdrive_public ? 'Tampil di halaman user' : 'Hanya di Admin'),
+
                 Tables\Columns\TextColumn::make('publisher')
                     ->label('Penerbit')
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -140,12 +164,8 @@ class BookResource extends Resource
             ->filters([
                 Tables\Filters\SelectFilter::make('category')
                     ->label('Kategori')
-                    ->options([
-                        'Buku Referensi' => 'Buku Referensi',
-                        'Buku Monograf' => 'Buku Monograf',
-                        'Buku Ajar' => 'Buku Ajar',
-                        'Buku Umum' => 'Buku Umum',
-                    ]),
+                    ->options(fn (): array => self::getCategoryOptions())
+                    ->searchable(),
             ])
             ->actions([
                 Tables\Actions\Action::make('buka_gdrive')
@@ -163,6 +183,34 @@ class BookResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function getCategoryOptions(?string $currentCategory = null): array
+    {
+        $defaults = [
+            'Buku Referensi',
+            'Buku Monograf',
+            'Buku Ajar',
+            'Buku Umum',
+        ];
+
+        $existing = Book::query()
+            ->whereNotNull('category')
+            ->where('category', '!=', '')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category')
+            ->all();
+
+        $categories = array_unique(array_merge(
+            $defaults,
+            $existing,
+            $currentCategory ? [$currentCategory] : []
+        ));
+
+        sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return array_combine($categories, $categories);
     }
 
     public static function getPages(): array

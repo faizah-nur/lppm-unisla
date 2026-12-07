@@ -80,8 +80,8 @@
                                 </div>
                             @endif
 
-                            <!-- Badge GDrive (Jika tersedia) -->
-                            @if ($book->gdrive_url)
+                            <!-- Badge GDrive (Jika tersedia & diizinkan tampil publik) -->
+                            @if ($book->gdrive_url && $book->show_gdrive_public)
                                 <a href="{{ $book->gdrive_url }}" target="_blank" rel="noopener noreferrer"
                                     title="Tersedia di Google Drive"
                                     class="absolute top-3 left-3 bg-white/95 backdrop-blur-sm text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-md border border-emerald-100 flex items-center gap-1 shadow-sm hover:bg-emerald-600 hover:text-white transition-colors z-10">
@@ -130,7 +130,7 @@
                             </div>
 
                             <!-- Tombol Buka GDrive -->
-                            @if ($book->gdrive_url)
+                            @if ($book->gdrive_url && $book->show_gdrive_public)
                                 <div class="mt-4 pt-3 border-t border-gray-100">
                                     <a href="{{ $book->gdrive_url }}" target="_blank" rel="noopener noreferrer"
                                         class="inline-flex items-center justify-center w-full gap-2 px-3 py-2 bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200 hover:border-emerald-600 rounded-xl text-xs font-semibold transition-all duration-200 shadow-2xs group/btn">

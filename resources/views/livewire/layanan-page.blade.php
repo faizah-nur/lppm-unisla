@@ -157,7 +157,7 @@
                                     <div
                                         class="flex items-center gap-6 shrink-0 w-full sm:w-auto justify-between sm:justify-end">
                                         <div class="flex items-center gap-4 text-xs text-gray-500">
-                                            <div class="flex items-center gap-1.5">
+                                            <div class="flex items-center gap-1.5" title="Tahun Publikasi">
                                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor"
                                                     viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -165,7 +165,7 @@
                                                         d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
                                                     </path>
                                                 </svg>
-                                                {{ \Carbon\Carbon::parse($item->created_at)->translatedFormat('d M Y') }}
+                                                Tahun Publikasi: {{ $item->year }}
                                             </div>
                                         </div>
 

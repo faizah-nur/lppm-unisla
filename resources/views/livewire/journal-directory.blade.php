@@ -49,9 +49,11 @@
                         class="bg-white rounded-2xl shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all duration-300 border border-gray-200 overflow-hidden flex flex-col group">
 
                         <!-- Cover Image -->
-                        <div class="h-64 overflow-hidden relative border-b border-gray-100 bg-gray-100">
-                            <img src="{{ Storage::url($journal->cover_image) }}" alt="Cover {{ $journal->title }}"
-                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <div class="w-full overflow-hidden relative border-b border-gray-100 bg-gray-50">
+                            @if ($journal->cover_image)
+                                <img src="{{ Storage::url($journal->cover_image) }}" alt="Cover {{ $journal->title }}"
+                                    class="w-full h-auto block transition-transform duration-500 group-hover:scale-105">
+                            @endif
                         </div>
 
                         <!-- Body Content -->

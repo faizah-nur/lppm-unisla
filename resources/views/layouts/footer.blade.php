@@ -1,4 +1,5 @@
-<footer class="bg-gradient-to-b from-emerald-950 via-emerald-950 to-[#041a12] text-gray-300 mt-auto border-t border-emerald-900/60 relative overflow-hidden">
+<footer
+    class="bg-gradient-to-b from-emerald-950 via-emerald-950 to-[#041a12] text-gray-300 mt-auto border-t border-emerald-900/60 relative overflow-hidden">
     <!-- Ornamen Latar Belakang Halus -->
     <div class="absolute inset-0 opacity-10 pointer-events-none"
         style="background-image: radial-gradient(circle at 20% 20%, rgba(250,204,21,.3), transparent 40%), radial-gradient(circle at 80% 80%, rgba(16,185,129,.3), transparent 45%);">
@@ -15,13 +16,15 @@
                 </a>
                 <p class="text-sm leading-relaxed text-emerald-100/75">
                     Lembaga Penelitian, Pengembangan, dan Pengabdian kepada Masyarakat (litbangpemas) Universitas Islam
-                    Lamongan. Berdedikasi untuk kemajuan riset, publikasi ilmiah, inovasi, dan pengabdian yang berdampak nyata
+                    Lamongan. Berdedikasi untuk kemajuan riset, publikasi ilmiah, inovasi, dan pengabdian yang berdampak
+                    nyata
                     bagi masyarakat.
                 </p>
 
                 <!-- Media Sosial -->
                 <div class="pt-2">
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-200/90 mb-3 flex items-center gap-2">
+                    <h4
+                        class="text-xs font-bold uppercase tracking-wider text-emerald-200/90 mb-3 flex items-center gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
                         Media Sosial Kami
                     </h4>
@@ -38,8 +41,8 @@
                         </a>
 
                         <!-- Instagram litbangpemas -->
-                        <a href="https://www.instagram.com/litbangpemas_unisla?exln=MWJtZzF1bXU5aWJhaA==" target="_blank"
-                            rel="noopener noreferrer" title="Instagram @litbangpemas_unisla"
+                        <a href="https://www.instagram.com/litbangpemas_unisla?exln=MWJtZzF1bXU5aWJhaA=="
+                            target="_blank" rel="noopener noreferrer" title="Instagram @litbangpemas_unisla"
                             class="inline-flex items-center gap-1.5 px-3 h-10 rounded-xl bg-white/10 hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-600 hover:to-purple-600 text-white text-xs font-medium transition-all duration-300 hover:scale-105 border border-white/10 shadow-sm">
                             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                                 <path
@@ -72,35 +75,40 @@
                     <li>
                         <a href="{{ route('profil') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Profil Lembaga
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('peneliti.index') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Profil Dosen & Peneliti
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('penelitian.internal') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Hibah Penelitian
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('pengabdian.internal') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Hibah Pengabdian
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('kerjasama.directory') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             MoA Kerjasama
                         </a>
                     </li>
@@ -117,28 +125,32 @@
                     <li>
                         <a href="{{ route('publikasi.jurnal') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Direktori Jurnal
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('publikasi.hki') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Karya Tercatat HKI
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('publikasi.buku') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Direktori Buku
                         </a>
                     </li>
                     <li>
                         <a href="{{ route('layanan') }}" wire:navigate
                             class="text-emerald-100/75 hover:text-amber-400 transition-colors flex items-center gap-1.5 group">
-                            <span class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
+                            <span
+                                class="text-emerald-400/50 group-hover:text-amber-400 transition-colors">&rsaquo;</span>
                             Layanan & Unduhan
                         </a>
                     </li>
@@ -161,7 +173,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <span>Gedung Rektorat UNISLA Lt. 2<br>Jl. Veteran No. 53A, Lamongan, Jawa Timur</span>
+                        <span>Kantor litbang pemas UNISLA<br>Jl. Veteran No. 53A, Lamongan, Jawa Timur</span>
                     </div>
 
                     <!-- Telepon / WhatsApp -->
@@ -215,7 +227,8 @@
         </div>
 
         <!-- Copyright -->
-        <div class="border-t border-emerald-900/80 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/60">
+        <div
+            class="border-t border-emerald-900/80 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-200/60">
             <p>&copy; {{ date('Y') }} litbangpemas Universitas Islam Lamongan. All rights reserved.</p>
             <p class="flex items-center gap-1">
                 Lembaga Penelitian, Pengembangan, dan Pengabdian kepada Masyarakat UNISLA.
