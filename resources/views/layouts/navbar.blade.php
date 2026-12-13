@@ -68,6 +68,10 @@
                         <a href="{{ route('profil') }}#struktur"
                             class="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">Struktur
                             Organisasi</a>
+                        <a href="{{ route('pusat-riset.index') }}" wire:navigate
+                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">
+                            Pusat Riset
+                        </a>
                         <a href="{{ route('kerjasama.directory') }}"
                             class="block px-4 py-2 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">MoA
                             Kerjasama</a>
@@ -264,6 +268,10 @@
                 <a href="{{ route('profil') }}" wire:navigate @click="mobileMenuOpen = false"
                     class="py-2 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 font-medium transition-colors">
                     Profil Litbang
+                </a>
+                <a href="{{ route('pusat-riset.index') }}" wire:navigate @click="mobileMenuOpen = false"
+                    class="py-2 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 font-medium transition-colors">
+                    Pusat Riset
                 </a>
                 <a href="{{ route('peneliti.index') }}" wire:navigate @click="mobileMenuOpen = false"
                     class="py-2 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 font-medium transition-colors">

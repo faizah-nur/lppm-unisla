@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
         // Panggil seeder beranda kita di sini
         $this->call([
             LandingPageSeeder::class,
+            ResearchCenterSeeder::class,
         ]);
     }
 }

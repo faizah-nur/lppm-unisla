@@ -8,7 +8,7 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 
-class GrantsPenelitianImport implements ToModel, WithHeadingRow, WithChunkReading
+class GrantsPengabdianImport implements ToModel, WithHeadingRow, WithChunkReading
 {
     public function model(array $row)
     {

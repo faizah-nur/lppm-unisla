@@ -21,6 +21,8 @@ use App\Livewire\ProductDetail;
 use App\Livewire\ProductDirectory;
 use App\Livewire\ProfilPage;
 use App\Livewire\ResearcherList;
+use App\Livewire\ResearchCenterDirectory;
+use App\Livewire\ResearchCenterDetail;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,6 +48,10 @@ Route::get('/event/{eventId}/daftar', EventRegister::class)->name('event.registe
 Route::get('/penelitian/internal', GrantDashboard::class)->name('penelitian.internal')->defaults('kategoriKegiatan', 'Penelitian')->defaults('kategoriSumber', 'internal');
 Route::get('/penelitian/eksternal', GrantDashboard::class)->name('penelitian.eksternal')->defaults('kategoriKegiatan', 'Penelitian')->defaults('kategoriSumber', 'eksternal_dn');
 Route::get('/penelitian/internasional', GrantDashboard::class)->name('penelitian.internasional')->defaults('kategoriKegiatan', 'Penelitian')->defaults('kategoriSumber', 'internasional');
+
+// Pusat Riset
+Route::get('/pusat-riset', ResearchCenterDirectory::class)->name('pusat-riset.index');
+Route::get('/pusat-riset/{slug}', ResearchCenterDetail::class)->name('pusat-riset.detail');
 
 // Pengabdian
 Route::get('/pengabdian/internal', GrantDashboard::class)->name('pengabdian.internal')->defaults('kategoriKegiatan', 'Pengabdian')->defaults('kategoriSumber', 'internal');
