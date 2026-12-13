@@ -4,9 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
+use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -33,22 +33,8 @@ class ProductResource extends Resource
                             ->maxLength(255)
                             ->columnSpanFull(),
                             
-                        Forms\Components\Select::make('category')
-                            ->label('Kategori')
-                            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
-                            ->searchable()
-                            ->optionsLimit(100)
-                            ->required()
-                            ->createOptionForm([
-                                Forms\Components\TextInput::make('category')
-                                    ->label('Nama Kategori Baru')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->placeholder('Contoh: Energi Terbarukan'),
-                            ])
-                            ->createOptionModalHeading('Tambah Kategori Baru')
-                            ->createOptionUsing(fn (array $data): string => trim($data['category']))
-                            ->helperText('Pilih atau cari kategori, atau klik ikon + untuk menulis kategori baru.'),
+                        CategoryOptionManager::makeSelect('product.category', 'category')
+                            ->required(),
                             
                         Forms\Components\DatePicker::make('creation_date')
                             ->label('Tanggal Pembuatan / Rilis')
@@ -147,31 +133,7 @@ class ProductResource extends Resource
 
     public static function getCategoryOptions(?string $currentCategory = null): array
     {
-        $defaultCategories = [
-            'Teknologi Tepat Guna',
-            'Pangan & Pertanian',
-            'Jasa Konsultasi / Laboratorium',
-            'UMKM Binaan',
-            'Lainnya',
-        ];
-
-        $existingCategories = Product::query()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category')
-            ->all();
-
-        $categories = collect($defaultCategories)
-            ->merge($existingCategories)
-            ->when(filled($currentCategory), fn ($collection) => $collection->push($currentCategory))
-            ->map(fn (string $category): string => trim($category))
-            ->filter()
-            ->unique()
-            ->values();
-
-        return $categories->combine($categories)->all();
+        return CategoryOptionManager::getOptions('product.category', $currentCategory);
     }
 
     public static function getPages(): array

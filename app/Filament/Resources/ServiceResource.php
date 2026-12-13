@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ServiceResource\Pages;
 use App\Models\Service;
+use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Get; // Penting untuk logika reaktif
@@ -37,23 +38,9 @@ class ServiceResource extends Resource
                             ->maxLength(255)
                             ->columnSpanFull(),
 
-                        Forms\Components\Select::make('category')
-                            ->label('Kategori')
+                        CategoryOptionManager::makeSelect('service.category', 'category')
                             ->required()
-                            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
-                            ->searchable()
-                            ->optionsLimit(100)
-                            ->placeholder('Pilih Kategori')
-                            ->createOptionForm([
-                                Forms\Components\TextInput::make('category')
-                                    ->label('Nama Kategori Baru')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->placeholder('Contoh: Formulir Pengabdian'),
-                            ])
-                            ->createOptionModalHeading('Tambah Kategori Baru')
-                            ->createOptionUsing(fn (array $data): string => trim($data['category']))
-                            ->helperText('Pilih kategori atau klik + untuk menambah kategori baru.'),
+                            ->placeholder('Pilih Kategori'),
 
                         // Input Tahun Publikasi
                         Forms\Components\TextInput::make('year')
@@ -146,30 +133,7 @@ class ServiceResource extends Resource
 
     public static function getCategoryOptions(?string $currentCategory = null): array
     {
-        $defaults = [
-            'Panduan',
-            'RENSTRA',
-            'Surat Izin Orang Tua',
-            'Layanan Lainnya',
-        ];
-
-        $existing = Service::query()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category')
-            ->all();
-
-        $categories = array_unique(array_merge(
-            $defaults,
-            $existing,
-            $currentCategory ? [$currentCategory] : []
-        ));
-
-        sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
-
-        return array_combine($categories, $categories);
+        return CategoryOptionManager::getOptions('service.category', $currentCategory);
     }
 
     public static function getPages(): array

@@ -34,14 +34,22 @@ class PartnerResource extends Resource
                             ->label('Nama Mitra / Instansi')
                             ->required()
                             ->maxLength(255),
-                            
+
                         Forms\Components\FileUpload::make('logo_path')
                             ->label('Logo Mitra')
                             ->image()
                             ->directory('partner-logos') // Tersimpan di storage/app/public/partner-logos
-                            ->imageResizeMode('contain')
-                            ->imageCropAspectRatio('16:9')
-                            ->maxSize(2048), // Maks 2MB
+                            ->imageResizeMode('contain')   // Diskalakan tanpa memotong
+                            ->imageResizeTargetWidth('800')
+                            ->imageResizeTargetHeight('800')
+                            ->imageEditor()
+                            ->imageEditorAspectRatios([
+                                null,           // Bebas rasio (default, tidak memaksa crop)
+                                '16:9',
+                                '1:1',
+                            ])
+                            ->maxSize(2048) // Maks 2MB
+                            ->helperText('Logo akan ditampilkan apa adanya. Disarankan format PNG transparan.'),
                     ])
             ]);
     }

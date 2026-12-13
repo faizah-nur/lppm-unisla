@@ -40,8 +40,10 @@ class KknNewsDirectory extends Component
                 });
             })
             ->when($this->filterCategory, fn ($q) => $q->where('category', $this->filterCategory))
-            ->latest('published_at')
-            ->paginate(9); // 9 card per halaman
+            ->orderByDesc('published_at')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
+            ->paginate(6); // 6 card per halaman (grid 2 kolom)
 
         $summary = KknFlow::getActiveRegistrationSummary();
 

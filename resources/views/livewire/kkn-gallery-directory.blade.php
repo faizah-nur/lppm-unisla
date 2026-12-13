@@ -151,6 +151,12 @@
                     </a>
                 @endforeach
             </div>
+
+            @if ($categoryGroups->hasPages())
+                <div class="mt-10">
+                    {{ $categoryGroups->links() }}
+                </div>
+            @endif
         @else
             <div class="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300">
                 <svg class="mx-auto h-10 w-10 text-gray-400 mb-3" fill="none" stroke="currentColor"

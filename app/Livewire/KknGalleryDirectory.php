@@ -3,15 +3,27 @@
 namespace App\Livewire;
 
 use App\Models\KknGallery;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class KknGalleryDirectory extends Component
 {
+    use WithPagination;
+
     public $search = '';
 
     public $filterCategory = '';
 
     public $filterYear = '';
+
+    public function updating($property)
+    {
+        if (in_array($property, ['search', 'filterCategory', 'filterYear'])) {
+            $this->resetPage();
+        }
+    }
 
     public function render()
     {
@@ -47,7 +59,7 @@ class KknGalleryDirectory extends Component
             ->get();
 
         // Tampilkan 1 galeri perwakilan per kategori beserta jumlah total fotonya
-        $categoryGroups = $allItems
+        $allCategoryGroups = $allItems
             ->groupBy(fn (KknGallery $item): string => filled($item->category) ? $item->category : 'Dokumentasi Lainnya')
             ->map(function ($items, string $categoryName): array {
                 $representative = $items->first();
@@ -59,6 +71,16 @@ class KknGalleryDirectory extends Component
                 ];
             })
             ->values();
+
+        $perPage = 8;
+        $currentPage = $this->getPage();
+        $categoryGroups = new LengthAwarePaginator(
+            $allCategoryGroups->forPage($currentPage, $perPage)->values(),
+            $allCategoryGroups->count(),
+            $perPage,
+            $currentPage,
+            ['path' => Paginator::resolveCurrentPath()],
+        );
 
         return view('livewire.kkn-gallery-directory', [
             'categoryGroups' => $categoryGroups,

@@ -65,8 +65,9 @@ class InformasiDetail extends Component
     {
         // Ambil 3 informasi & kegiatan lainnya yang terbaru (selain yang sedang dibuka)
         $otherInformations = Information::where('id', '!=', $this->information->id)
-            ->orderBy('published_at', 'desc')
-            ->orderBy('id', 'desc')
+            ->orderByDesc('published_at')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id')
             ->take(3)
             ->get();
 

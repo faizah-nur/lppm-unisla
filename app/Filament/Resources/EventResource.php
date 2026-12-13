@@ -179,6 +179,7 @@ class EventResource extends Resource
                     ->badge()
                     ->color('success'),
             ])
+            ->defaultSort('updated_at', 'desc')
             ->filters([
                 //
             ])

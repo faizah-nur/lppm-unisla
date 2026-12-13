@@ -4,9 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\BookResource\Pages;
 use App\Models\Book;
+use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -38,22 +38,8 @@ class BookResource extends Resource
                             ->maxLength(25)
                             ->placeholder('Contoh: 978-602-xxxx-xx-x'),
 
-                        Forms\Components\Select::make('category')
-                            ->label('Kategori Buku')
-                            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
-                            ->searchable()
-                            ->optionsLimit(100)
-                            ->placeholder('Pilih Kategori')
-                            ->createOptionForm([
-                                Forms\Components\TextInput::make('category')
-                                    ->label('Nama Kategori Baru')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->placeholder('Contoh: Buku Panduan'),
-                            ])
-                            ->createOptionModalHeading('Tambah Kategori Baru')
-                            ->createOptionUsing(fn (array $data): string => trim($data['category']))
-                            ->helperText('Pilih kategori atau klik + untuk menambah kategori baru.'),
+                        CategoryOptionManager::makeSelect('book.category', 'category')
+                            ->placeholder('Pilih Kategori'),
 
                         Forms\Components\TextInput::make('title')
                             ->label('Judul Buku')
@@ -188,30 +174,7 @@ class BookResource extends Resource
 
     public static function getCategoryOptions(?string $currentCategory = null): array
     {
-        $defaults = [
-            'Buku Referensi',
-            'Buku Monograf',
-            'Buku Ajar',
-            'Buku Umum',
-        ];
-
-        $existing = Book::query()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category')
-            ->all();
-
-        $categories = array_unique(array_merge(
-            $defaults,
-            $existing,
-            $currentCategory ? [$currentCategory] : []
-        ));
-
-        sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
-
-        return array_combine($categories, $categories);
+        return CategoryOptionManager::getOptions('book.category', $currentCategory);
     }
 
     public static function getPages(): array

@@ -208,7 +208,7 @@
 
                         <!-- Area Logo Mitra & Badges -->
                         <div
-                            class="relative p-6 flex items-center justify-center h-44 bg-gradient-to-br from-emerald-50/50 via-white to-gray-50/50 border-b border-emerald-100/60 overflow-hidden">
+                            class="relative p-6 flex items-center justify-center h-44 bg-gradient-to-br from-emerald-50/50 via-white to-gray-50/50 border-b border-emerald-100/60">
                             <!-- Pola radial latar belakang logo -->
                             <div
                                 class="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(16,185,129,0.06),transparent_70%)]">
@@ -253,9 +253,12 @@
 
                             <!-- Gambar Logo Mitra -->
                             @if ($doc->partner && $doc->partner->logo_path)
-                                <img src="{{ Storage::url($doc->partner->logo_path) }}"
-                                    alt="Logo {{ $doc->partner->name }}"
-                                    class="relative max-h-24 max-w-[80%] object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs">
+                                <!-- Wrapper fleksibel: logo panjang & lebar sama-sama muat utuh (object-contain) -->
+                                <div class="relative w-full h-full flex items-center justify-center px-8">
+                                    <img src="{{ Storage::url($doc->partner->logo_path) }}"
+                                        alt="Logo {{ $doc->partner->name }}"
+                                        class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs">
+                                </div>
                             @else
                                 <!-- Placeholder jika tidak ada logo -->
                                 <div
@@ -272,44 +275,43 @@
                         <!-- Konten Kartu -->
                         <div class="p-6 flex-grow flex flex-col">
                             <!-- Nama Mitra -->
-                            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 mb-2">
-                                <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor"
+                            <div class="flex items-start gap-2 text-xs font-semibold text-emerald-700 mb-2">
+                                <svg class="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4">
-                                    </path>
+                                    </svg>
                                 </svg>
-                                <span class="truncate" title="{{ $doc->partner->name ?? 'Mitra Terkait' }}">
+                                <span class="break-words" title="{{ $doc->partner->name ?? 'Mitra Terkait' }}">
                                     {{ $doc->partner->name ?? 'Mitra Tidak Diketahui' }}
                                 </span>
                             </div>
 
                             <!-- Judul Kerjasama -->
-                            <h3 class="text-base font-bold text-gray-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2 mb-4"
-                                title="{{ $doc->title }}">
+                            <h3
+                                class="text-base font-bold text-gray-900 group-hover:text-emerald-700 transition-colors leading-snug break-words mb-4">
                                 {{ $doc->title }}
                             </h3>
 
                             <!-- Metadata Info -->
                             <div class="mt-auto space-y-2.5 pt-4 border-t border-gray-100 text-xs text-gray-600">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-gray-400 flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-gray-400 flex items-center gap-1.5 shrink-0">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
                                         </svg>
                                         Nomor:
                                     </span>
-                                    <span class="font-medium text-gray-800 truncate max-w-[180px]"
-                                        title="{{ $doc->document_number }}">
+                                    <span class="font-medium text-gray-800 text-right break-all">
                                         {{ $doc->document_number ?? 'Belum tercatat' }}
                                     </span>
                                 </div>
 
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="text-gray-400 flex items-center gap-1.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor"
+                                <div class="flex items-start justify-between gap-2">
+                                    <span class="text-gray-400 flex items-center gap-1.5 shrink-0">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
@@ -317,7 +319,7 @@
                                         </svg>
                                         Masa Berlaku:
                                     </span>
-                                    <span class="font-medium text-gray-800">
+                                    <span class="font-medium text-gray-800 text-right">
                                         {{ $doc->start_date ? \Carbon\Carbon::parse($doc->start_date)->translatedFormat('d M Y') : '-' }}
                                         @if ($doc->end_date)
                                             <span class="text-gray-400">s/d</span>

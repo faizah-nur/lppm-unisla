@@ -70,6 +70,12 @@
                         </div>
                     @endforeach
                 </div>
+
+                @if ($events->hasPages())
+                    <div class="mt-10">
+                        {{ $events->links() }}
+                    </div>
+                @endif
             </div>
         </section>
     @endif

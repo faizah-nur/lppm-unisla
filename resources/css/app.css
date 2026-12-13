@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+@source '../../vendor/livewire/livewire/src/Features/SupportPagination/views/*.blade.php';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
 @theme {
   /* Kustomisasi warna hijau UNISLA (opsional, bisa disesuaikan) */
   --color-unisla-50: #f0fdf4;

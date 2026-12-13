@@ -37,7 +37,7 @@ class LayananPage extends Component
             })
             ->when($this->filterCategory, fn($q) => $q->where('category', $this->filterCategory))
             ->when($this->filterYear, fn($q) => $q->where('year', $this->filterYear))
-            ->orderBy('order', 'asc')
+            ->orderBy('year', 'desc') // <-- UBAH DI SINI (dari 'order', 'asc')
             ->get();
 
         // 4. Kelompokkan berdasarkan kategori untuk tampilan

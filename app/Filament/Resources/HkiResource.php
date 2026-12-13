@@ -4,9 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\HkiResource\Pages;
 use App\Models\Hki;
+use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -33,40 +33,12 @@ class HkiResource extends Resource
             ->schema([
                 Forms\Components\Section::make('Informasi Utama')
                     ->schema([
-                        Forms\Components\Select::make('jenis_ki')
-                            ->label('Jenis Kekayaan Intelektual')
-                            ->options(fn (Get $get): array => self::getJenisKiOptions($get('jenis_ki')))
-                            ->searchable()
-                            ->optionsLimit(100)
+                        CategoryOptionManager::makeSelect('hki.jenis_ki', 'jenis_ki')
                             ->required()
-                            ->live() // Agar form bisa bereaksi saat dipilih
-                            ->createOptionForm([
-                                Forms\Components\TextInput::make('jenis_ki')
-                                    ->label('Jenis Kekayaan Intelektual Baru')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->placeholder('Contoh: Rahasia Dagang'),
-                            ])
-                            ->createOptionModalHeading('Tambah Jenis Kekayaan Intelektual')
-                            ->createOptionUsing(fn (array $data): string => trim($data['jenis_ki']))
-                            ->helperText('Pilih atau cari jenis KI, atau klik ikon + untuk menulis manual.'),
+                            ->live(),
 
-                        Forms\Components\Select::make('kategori')
-                            ->label('Kategori')
-                            ->options(fn (Get $get): array => self::getCategoryOptions($get('kategori')))
-                            ->searchable()
-                            ->optionsLimit(100)
-                            ->required()
-                            ->createOptionForm([
-                                Forms\Components\TextInput::make('kategori')
-                                    ->label('Nama Kategori Baru')
-                                    ->required()
-                                    ->maxLength(255)
-                                    ->placeholder('Contoh: Karya Sinematografi'),
-                            ])
-                            ->createOptionModalHeading('Tambah Kategori Baru')
-                            ->createOptionUsing(fn (array $data): string => trim($data['kategori']))
-                            ->helperText('Pilih atau cari kategori, atau klik ikon + untuk menulis kategori baru.'),
+                        CategoryOptionManager::makeSelect('hki.kategori', 'kategori')
+                            ->required(),
 
                         Forms\Components\TextInput::make('judul')
                             ->label('Judul Karya / Invensi')
@@ -240,50 +212,12 @@ class HkiResource extends Resource
 
     public static function getJenisKiOptions(?string $currentJenis = null): array
     {
-        return self::mergeColumnOptions('jenis_ki', [
-            'Hak Cipta',
-            'Paten',
-            'Paten Sederhana',
-            'Desain Industri',
-            'Merek',
-            'Indikasi Geografis',
-            'Desain Tata Letak Sirkuit Terpadu',
-        ], $currentJenis);
+        return CategoryOptionManager::getOptions('hki.jenis_ki', $currentJenis);
     }
 
     public static function getCategoryOptions(?string $currentCategory = null): array
     {
-        return self::mergeColumnOptions('kategori', [
-            'Buku / Modul Ajar',
-            'Program Komputer / Aplikasi',
-            'Karya Tulis / Artikel',
-            'Karya Rekaman Video',
-            'Alat / Teknologi Tepat Guna',
-            'Desain / Karya Seni',
-            'Produk Pangan / UMKM',
-            'Lainnya',
-        ], $currentCategory);
-    }
-
-    protected static function mergeColumnOptions(string $column, array $defaults, ?string $current = null): array
-    {
-        $existingValues = Hki::query()
-            ->whereNotNull($column)
-            ->where($column, '!=', '')
-            ->distinct()
-            ->orderBy($column)
-            ->pluck($column)
-            ->all();
-
-        $options = collect($defaults)
-            ->merge($existingValues)
-            ->when(filled($current), fn ($collection) => $collection->push($current))
-            ->map(fn (string $value): string => trim($value))
-            ->filter()
-            ->unique()
-            ->values();
-
-        return $options->combine($options)->all();
+        return CategoryOptionManager::getOptions('hki.kategori', $currentCategory);
     }
 
     public static function getPages(): array

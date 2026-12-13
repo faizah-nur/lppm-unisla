@@ -219,6 +219,12 @@
                         </div>
                     @endforelse
                 </div>
+
+                @if ($flows->hasPages())
+                    <div class="mt-10">
+                        {{ $flows->links() }}
+                    </div>
+                @endif
             </div>
 
             <!-- KANAN: Widget Status Pendaftaran (Hanya Tahun Aktif) -->

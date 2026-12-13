@@ -4,9 +4,9 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\KknGalleryResource\Pages;
 use App\Models\KknGallery;
+use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Forms\Get;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -138,22 +138,8 @@ class KknGalleryResource extends Resource
 
     protected static function makeCategoryField(): Forms\Components\Select
     {
-        return Forms\Components\Select::make('category')
-            ->label('Kategori')
-            ->options(fn (Get $get): array => self::getCategoryOptions($get('category')))
-            ->searchable()
-            ->optionsLimit(100)
-            ->required()
-            ->createOptionForm([
-                Forms\Components\TextInput::make('category')
-                    ->label('Nama Kategori Baru')
-                    ->required()
-                    ->maxLength(255)
-                    ->placeholder('Contoh: Bakti Sosial'),
-            ])
-            ->createOptionModalHeading('Tambah Kategori Baru')
-            ->createOptionUsing(fn (array $data): string => trim($data['category']))
-            ->helperText('Pilih atau cari kategori, atau klik + untuk menulis kategori baru.');
+        return CategoryOptionManager::makeSelect('kkn_gallery.category', 'category')
+            ->required();
     }
 
     public static function table(Table $table): Table
@@ -211,32 +197,7 @@ class KknGalleryResource extends Resource
 
     public static function getCategoryOptions(?string $currentCategory = null): array
     {
-        $defaultCategories = [
-            'Penerjunan KKN',
-            'Program Kerja',
-            'Pengabdian Masyarakat',
-            'Monitoring & Evaluasi',
-            'Penarikan & Expo KKN',
-            'Dokumentasi Lainnya',
-        ];
-
-        $existingCategories = KknGallery::query()
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category')
-            ->all();
-
-        $categories = collect($defaultCategories)
-            ->merge($existingCategories)
-            ->when(filled($currentCategory), fn ($collection) => $collection->push($currentCategory))
-            ->map(fn (string $category): string => trim($category))
-            ->filter()
-            ->unique()
-            ->values();
-
-        return $categories->combine($categories)->all();
+        return CategoryOptionManager::getOptions('kkn_gallery.category', $currentCategory);
     }
 
     public static function getPages(): array

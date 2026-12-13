@@ -7,6 +7,7 @@ use App\Livewire\GrantDashboard;
 use App\Livewire\HkiDetail;
 use App\Livewire\HkiDirectory;
 use App\Livewire\InformasiDetail;
+use App\Livewire\InformasiPage;
 use App\Livewire\JournalDirectory;
 use App\Livewire\KknFlowDetail;
 use App\Livewire\KknFlowDirectory;
@@ -30,8 +31,8 @@ Route::get('/profil', ProfilPage::class)->name('profil');
 
 Route::get('/peneliti', ResearcherList::class)->name('peneliti.index');
 
-Route::redirect('/informasi', '/#informasi')->name('informasi');
 Route::get('/informasi/{id}', InformasiDetail::class)->name('informasi.detail');
+Route::get('/informasi', InformasiPage::class)->name('informasi.index');
 Route::get('/layanan', LayananPage::class)->name('layanan');
 Route::get('/kerjasama/direktori', PartnershipDirectory::class)->name('kerjasama.directory');
 

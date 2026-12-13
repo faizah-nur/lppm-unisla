@@ -186,32 +186,9 @@
                 @endforeach
             </div>
 
-            <!-- Pagination Custom -->
-            <div class="mt-8 flex items-center justify-between border-t border-gray-200 pt-6">
-                <div class="text-sm text-gray-500">
-                    Menampilkan <span class="font-medium text-gray-900">{{ $researchers->firstItem() }}</span> - <span
-                        class="font-medium text-gray-900">{{ $researchers->lastItem() }}</span> dari <span
-                        class="font-medium text-gray-900">{{ $researchers->total() }}</span> peneliti
-                </div>
-                <div class="flex space-x-1">
-                    <!-- Tombol Previous -->
-                    @if ($researchers->onFirstPage())
-                        <span
-                            class="px-3 py-1.5 text-sm text-gray-400 bg-gray-50 rounded-md border border-gray-200 cursor-not-allowed">Sebelumnya</span>
-                    @else
-                        <button wire:click="previousPage" wire:loading.attr="disabled"
-                            class="px-3 py-1.5 text-sm text-gray-700 bg-white hover:bg-gray-50 rounded-md border border-gray-200 transition-colors">Sebelumnya</button>
-                    @endif
-
-                    <!-- Tombol Next -->
-                    @if ($researchers->hasMorePages())
-                        <button wire:click="nextPage" wire:loading.attr="disabled"
-                            class="px-3 py-1.5 text-sm text-gray-700 bg-white hover:bg-gray-50 rounded-md border border-gray-200 transition-colors">Selanjutnya</button>
-                    @else
-                        <span
-                            class="px-3 py-1.5 text-sm text-gray-400 bg-gray-50 rounded-md border border-gray-200 cursor-not-allowed">Selanjutnya</span>
-                    @endif
-                </div>
+            <!-- Pagination -->
+            <div class="mt-10">
+                {{ $researchers->links() }}
             </div>
         @else
             <!-- Empty State -->
