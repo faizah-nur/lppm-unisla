@@ -3,10 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SintaResearcherResource\Pages;
-use App\Jobs\SyncSintaResearchersJob;
 use App\Models\SintaResearcher;
 use Filament\Forms\Form;
-use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -41,20 +39,11 @@ class SintaResearcherResource extends Resource
                     ->label('Sinkronisasi Data SINTA')
                     ->icon('heroicon-o-arrow-path')
                     ->color('success')
-                    ->requiresConfirmation()
-                    ->modalHeading('Mulai Sinkronisasi Data?')
-                    ->modalDescription('Proses ini akan mengambil data ratusan peneliti dari SINTA dan memakan waktu beberapa menit. Lanjutkan?')
-                    ->action(function () {
-                        // Panggil Job (berjalan di background)
-                        SyncSintaResearchersJob::dispatch('2093');
-
-                        // Beri notifikasi ke Admin
-                        Notification::make()
-                            ->title('Sinkronisasi Dimulai')
-                            ->body('Data sedang ditarik dari SINTA di belakang layar. Silakan tunggu 5-10 menit lalu refresh halaman ini.')
-                            ->success()
-                            ->send();
-                    }),
+                    ->modalHeading('Sinkronisasi Data Peneliti SINTA')
+                    ->modalWidth('lg')
+                    ->modalContent(fn () => view('filament.modals.sinta-sync'))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup'),
             ])
             ->columns([
                 Tables\Columns\ImageColumn::make('image_url')

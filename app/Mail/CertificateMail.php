@@ -2,7 +2,6 @@
 
 namespace App\Mail;
 
-use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
@@ -11,7 +10,7 @@ use Illuminate\Queue\SerializesModels;
 
 class CertificateMail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use SerializesModels;
 
     public $registration;
 

@@ -3,8 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventRegistrationResource\Pages;
-use App\Jobs\GenerateAndSendCertificate;
 use App\Models\EventRegistration;
+use App\Services\CertificateService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -13,8 +13,10 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class EventRegistrationResource extends Resource
 {
@@ -182,21 +184,56 @@ class EventRegistrationResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make()
                     ->label('Detail'),
+                Tables\Actions\Action::make('download_certificate')
+                    ->label('Unduh Sertifikat')
+                    ->icon('heroicon-o-arrow-down-tray')
+                    ->color('info')
+                    ->action(function (EventRegistration $record, CertificateService $certificateService) {
+                        try {
+                            $fileName = $certificateService->generateImage($record);
+                            $downloadName = 'Sertifikat_'.Str::slug($record->full_name, '_').'.jpg';
+
+                            return response()->download(
+                                Storage::disk('public')->path($fileName),
+                                $downloadName,
+                                ['Content-Type' => 'image/jpeg']
+                            );
+                        } catch (\Throwable $e) {
+                            Log::error('Gagal membuat sertifikat unduhan: '.$e->getMessage());
+
+                            Notification::make()
+                                ->title('Gagal Membuat Sertifikat')
+                                ->body($e->getMessage())
+                                ->danger()
+                                ->send();
+                        }
+                    }),
                 Tables\Actions\Action::make('send_certificate')
                     ->label('Kirim Sertifikat')
                     ->icon('heroicon-o-envelope')
                     ->color('success')
                     ->requiresConfirmation()
                     ->modalHeading('Terbitkan & Kirim Sertifikat?')
-                    ->modalDescription(fn ($record) => 'Sistem akan membuat sertifikat dan mengirimkannya ke email ' . $record->email . '.')
-                    ->action(function ($record) {
-                        GenerateAndSendCertificate::dispatch($record);
+                    ->modalDescription(fn ($record) => 'Sistem akan langsung membuat sertifikat dan mengirimkannya ke email '.$record->email.'.')
+                    ->action(function (EventRegistration $record, CertificateService $certificateService) {
+                        try {
+                            $certificateService->sendToRegistration($record);
 
-                        Notification::make()
-                            ->title('Sertifikat Sedang Diproses')
-                            ->body('Sertifikat untuk ' . $record->full_name . ' sedang dibuat dan dikirim ke email.')
-                            ->success()
-                            ->send();
+                            Notification::make()
+                                ->title('Sertifikat Terkirim')
+                                ->body('Sertifikat untuk '.$record->full_name.' berhasil dibuat dan dikirim ke '.$record->email.'.')
+                                ->success()
+                                ->send();
+                        } catch (\Throwable $e) {
+                            Log::error('Gagal mengirim sertifikat: '.$e->getMessage());
+
+                            Notification::make()
+                                ->title('Gagal Mengirim Sertifikat')
+                                ->body('Terjadi kesalahan: '.$e->getMessage())
+                                ->danger()
+                                ->persistent()
+                                ->send();
+                        }
                     })
                     ->visible(fn ($record) => ! $record->is_certified),
             ])
@@ -204,31 +241,64 @@ class EventRegistrationResource extends Resource
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
 
-                    // ==========================================
-                    // AKSI BARU: TERBITKAN SERTIFIKAT (LANGKAH 4.4)
-                    // ==========================================
                     Tables\Actions\BulkAction::make('generate_certificate')
                         ->label('Terbitkan & Kirim Sertifikat')
                         ->icon('heroicon-o-envelope')
                         ->color('success')
                         ->requiresConfirmation()
-                        ->modalHeading('Terbitkan Sertifikat?')
-                        ->modalDescription('Sistem akan membuat sertifikat berdasarkan template event dan mengirimkannya ke email masing-masing pendaftar yang dipilih. Pastikan event sudah selesai terlaksana.')
-                        ->action(function (Collection $records) {
-                            $count = 0;
+                        ->modalHeading('Terbitkan & Kirim Sertifikat Terpilih?')
+                        ->modalDescription('Sistem akan membuat sertifikat dan mengirimkannya langsung ke email masing-masing pendaftar yang dipilih tanpa antrean background.')
+                        ->action(function (Collection $records, CertificateService $certificateService) {
+                            if (function_exists('set_time_limit')) {
+                                @set_time_limit(0);
+                            }
+
+                            $sentCount = 0;
+                            $failed = [];
+
                             foreach ($records as $record) {
-                                // Hanya proses yang belum dapat sertifikat
-                                if (! $record->is_certified) {
-                                    GenerateAndSendCertificate::dispatch($record);
-                                    $count++;
+                                if ($record->is_certified) {
+                                    continue;
+                                }
+
+                                try {
+                                    $certificateService->sendToRegistration($record);
+                                    $sentCount++;
+                                } catch (\Throwable $e) {
+                                    Log::error('Gagal kirim sertifikat massal ID '.$record->id.': '.$e->getMessage());
+                                    $failed[] = ($record->full_name ?: 'ID '.$record->id).': '.$e->getMessage();
                                 }
                             }
 
-                            Notification::make()
-                                ->title('Proses Antrean Dimulai')
-                                ->body($count.' sertifikat sedang dibuat dan akan dikirim ke email pendaftar secara bertahap.')
-                                ->success()
-                                ->send();
+                            if ($sentCount > 0 && empty($failed)) {
+                                Notification::make()
+                                    ->title('Sertifikat Berhasil Dikirim')
+                                    ->body("{$sentCount} sertifikat berhasil dibuat dan langsung dikirim ke email pendaftar.")
+                                    ->success()
+                                    ->send();
+                            } elseif ($sentCount > 0) {
+                                $detail = implode("\n- ", array_slice($failed, 0, 5));
+                                Notification::make()
+                                    ->title('Sebagian Sertifikat Berhasil Dikirim')
+                                    ->body("{$sentCount} terkirim, ".count($failed)." gagal:\n- {$detail}")
+                                    ->warning()
+                                    ->persistent()
+                                    ->send();
+                            } elseif (! empty($failed)) {
+                                $detail = implode("\n- ", array_slice($failed, 0, 5));
+                                Notification::make()
+                                    ->title('Gagal Mengirim Sertifikat')
+                                    ->body("Semua sertifikat gagal diproses:\n- {$detail}")
+                                    ->danger()
+                                    ->persistent()
+                                    ->send();
+                            } else {
+                                Notification::make()
+                                    ->title('Tidak Ada Data Diproses')
+                                    ->body('Seluruh pendaftar yang dipilih sudah memiliki status sertifikat terkirim.')
+                                    ->info()
+                                    ->send();
+                            }
                         })
                         ->deselectRecordsAfterCompletion(),
                 ]),
