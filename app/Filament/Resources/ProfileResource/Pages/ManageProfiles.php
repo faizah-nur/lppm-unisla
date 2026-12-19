@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\ProfileResource\Pages;
 
+use App\Exports\ProfilesExport;
 use App\Filament\Resources\ProfileResource;
 use App\Models\Profile;
+use App\Support\ExportExcelAction;
 use Filament\Resources\Pages\ManageRecords;
 
 class ManageProfiles extends ManageRecords
@@ -14,7 +16,7 @@ class ManageProfiles extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            // Kosongkan agar tidak ada tombol tambah data
+            ExportExcelAction::make(ProfilesExport::class, 'rekap-profil-lembaga'),
         ];
     }
 

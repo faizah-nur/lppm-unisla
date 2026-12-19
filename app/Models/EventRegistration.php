@@ -14,6 +14,7 @@ class EventRegistration extends Model
 
     protected $casts = [
         'is_certified' => 'boolean',
+        'custom_answers' => 'array',
     ];
 
     // Relasi: Pendaftar ini milik satu Event

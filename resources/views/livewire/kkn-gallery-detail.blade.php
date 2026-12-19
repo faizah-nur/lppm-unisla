@@ -4,7 +4,6 @@
     $modalItems = $items->getCollection()->map(fn ($item) => [
         'id' => $item->id,
         'title' => $item->title,
-        'year' => $item->year,
         'category' => $categoryName,
         'description' => $item->description,
         'url' => Storage::url($item->image_path),
@@ -69,7 +68,8 @@
                                     d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
                                     clip-rule="evenodd"></path>
                             </svg>
-                            <span class="text-gray-800 font-semibold truncate max-w-[200px] sm:max-w-xs">{{ $categoryName }}</span>
+                            <span
+                                class="text-gray-800 font-semibold truncate max-w-[200px] sm:max-w-xs">{{ $categoryName }}</span>
                         </div>
                     </li>
                 </ol>
@@ -105,25 +105,11 @@
             </div>
         </div>
 
-        <!-- Filter Tahun & Search (1 Baris Compact) -->
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-6">
-            <div class="flex flex-wrap items-center gap-1.5">
-                @if ($years->count() > 0)
-                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1">Tahun:</span>
-                    <button wire:click="$set('filterYear', '')"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border cursor-pointer {{ $filterYear === '' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-emerald-700' }}">
-                        Semua
-                    </button>
-                    @foreach ($years as $year)
-                        <button wire:click="$set('filterYear', '{{ $year }}')"
-                            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border cursor-pointer {{ (string) $filterYear === (string) $year ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-300 hover:text-emerald-700' }}">
-                            {{ $year }}
-                        </button>
-                    @endforeach
-                @endif
-            </div>
+        <!-- Search Bar (Tanpa Filter Tahun) -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+            <h2 class="text-sm sm:text-base font-bold text-emerald-950">Dokumentasi Kegiatan</h2>
 
-            <div class="w-full md:w-72 relative flex-shrink-0">
+            <div class="w-full sm:w-72 relative flex-shrink-0">
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -135,7 +121,8 @@
             </div>
         </div>
 
-        <!-- Grid Foto (Hanya Gambar, Judul, dan Tahun) -->
+        <!-- Grid Foto -->
+        <div data-pagination-section class="scroll-mt-24">
         @if ($items->count() > 0)
             <div x-ref="detailGrid" data-items="{{ json_encode($modalItems) }}"
                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -153,11 +140,6 @@
                             </div>
 
                             <span
-                                class="absolute top-2.5 right-2.5 bg-white/95 backdrop-blur-xs text-emerald-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs border border-emerald-100">
-                                {{ $item->year }}
-                            </span>
-
-                            <span
                                 class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 bg-gray-900/80 text-white text-[10px] font-medium px-2.5 py-1 rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-300 backdrop-blur-xs">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -168,15 +150,12 @@
                             </span>
                         </div>
 
-                        <!-- Judul & Tahun -->
-                        <div class="p-3.5 flex items-start justify-between gap-2 w-full">
+                        <!-- Judul Kegiatan -->
+                        <div class="p-3.5 w-full">
                             <h3
                                 class="text-sm font-bold text-gray-900 leading-snug line-clamp-2 group-hover:text-emerald-700 transition-colors">
                                 {{ $item->title }}
                             </h3>
-                            <span class="text-[11px] font-semibold text-gray-400 shrink-0 pt-0.5">
-                                {{ $item->year }}
-                            </span>
                         </div>
                     </button>
                 @endforeach
@@ -187,9 +166,12 @@
             </div>
         @else
             <div class="text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300">
-                <p class="text-sm font-semibold text-gray-700">Tidak ada foto pada filter ini.</p>
+                <p class="text-sm font-semibold text-gray-700">
+                    {{ $search !== '' ? 'Tidak ada dokumentasi yang sesuai pencarian.' : 'Belum ada dokumentasi pada kategori ini.' }}
+                </p>
             </div>
         @endif
+        </div>
     </div>
 
     <!-- ========================================== -->
@@ -241,18 +223,13 @@
                     </template>
                 </div>
 
-                <!-- Kanan: Judul, Tahun, Kategori & Deskripsi -->
+                <!-- Kanan: Judul, Kategori & Deskripsi -->
                 <div class="lg:w-2/5 p-6 flex flex-col justify-between bg-white">
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-3 pr-10">
-                            <template x-if="current && current.year">
-                                <span
-                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                    x-text="'Tahun ' + current.year"></span>
-                            </template>
                             <template x-if="current && current.category">
                                 <span
-                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 border border-gray-200"
+                                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
                                     x-text="current.category"></span>
                             </template>
                         </div>

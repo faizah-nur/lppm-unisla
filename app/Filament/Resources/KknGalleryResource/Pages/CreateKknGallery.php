@@ -25,10 +25,9 @@ class CreateKknGallery extends CreateRecord
                 }
 
                 $record = static::getModel()::create([
+                    'kkn_gallery_category_id' => $item['kkn_gallery_category_id'] ?? null,
                     'title' => $item['title'],
-                    'category' => $item['category'] ?? null,
                     'description' => $item['description'] ?? null,
-                    'year' => (int) ($item['year'] ?? date('Y')),
                     'image_path' => $imagePath,
                     'is_active' => (bool) ($item['is_active'] ?? true),
                 ]);

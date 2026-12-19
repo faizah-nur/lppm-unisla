@@ -192,16 +192,14 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     @foreach ($members as $member)
                         <div
-                            class="reveal group bg-white rounded-3xl overflow-hidden border border-emerald-100/80 shadow-sm hover:shadow-xl hover:shadow-emerald-900/5 hover:-translate-y-1 transition-all duration-300">
-                            <div class="relative aspect-square bg-emerald-50 overflow-hidden">
+                            class="reveal group bg-white rounded-3xl overflow-hidden border border-emerald-100/80 shadow-sm hover:shadow-xl hover:shadow-emerald-900/5 hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                            <div
+                                class="relative h-72 p-4 flex items-center justify-center bg-gradient-to-br from-emerald-50/60 via-white to-gray-50/70 border-b border-emerald-100/60 overflow-hidden">
                                 <img src="{{ $member->image ? Storage::url($member->image) : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&auto=format&fit=crop' }}"
                                     alt="{{ $member->name }}" loading="lazy"
-                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                                <div
-                                    class="absolute inset-0 bg-gradient-to-t from-emerald-950/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                </div>
+                                    class="max-w-full max-h-full w-auto h-auto object-contain rounded-xl transition-transform duration-500 group-hover:scale-105">
                             </div>
-                            <div class="p-5 text-center">
+                            <div class="p-5 text-center flex-1 flex flex-col justify-center">
                                 <h3 class="font-bold text-emerald-950 leading-tight mb-1">{{ $member->name }}</h3>
                                 <p class="text-[11px] font-semibold text-emerald-600 tracking-wider uppercase">
                                     {{ $member->position }}</p>

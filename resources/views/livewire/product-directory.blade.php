@@ -77,6 +77,7 @@
         </div>
 
         <!-- Grid Produk -->
+        <div data-pagination-section class="scroll-mt-24">
         @if ($products->count() > 0)
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach ($products as $product)
@@ -173,6 +174,7 @@
                 </p>
             </div>
         @endif
+        </div>
 
     </div>
 </div>

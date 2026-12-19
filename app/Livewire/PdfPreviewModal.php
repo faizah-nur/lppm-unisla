@@ -6,6 +6,7 @@ use App\Models\KknFlow;
 use App\Models\PartnershipDocument;
 use App\Models\Service;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -16,6 +17,8 @@ class PdfPreviewModal extends Component
     public $fileUrl = null;
 
     public $downloadUrl = null;
+
+    public bool $allowDownload = true;
 
     public $title = 'Pratinjau Dokumen';
 
@@ -30,7 +33,28 @@ class PdfPreviewModal extends Component
             $id = $id['id'] ?? null;
         }
 
-        // 1. Jika URL diberikan secara eksplisit
+        $this->allowDownload = true;
+
+        // 1. Jika tipe dokumen adalah partnership / kerjasama -> hanya bisa dilihat (tanpa download)
+        if ($type === 'partnership' || $type === 'partnership_document') {
+            $doc = PartnershipDocument::find($id);
+            if ($doc && $doc->file_path) {
+                $this->fileUrl = URL::temporarySignedRoute(
+                    'kerjasama.document.preview',
+                    now()->addMinutes(15),
+                    ['document' => $doc->id],
+                    absolute: false
+                );
+                $this->downloadUrl = null;
+                $this->allowDownload = false;
+                $this->title = $title ?? $doc->title ?? 'Pratinjau Dokumen Kerjasama';
+                $this->isOpen = true;
+
+                return;
+            }
+        }
+
+        // 2. Jika URL diberikan secara eksplisit
         if ($url) {
             $this->fileUrl = $url;
             $this->downloadUrl = $downloadUrl ?? $url;
@@ -38,19 +62,6 @@ class PdfPreviewModal extends Component
             $this->isOpen = true;
 
             return;
-        }
-
-        // 2. Jika tipe dokumen adalah partnership / kerjasama
-        if ($type === 'partnership' || $type === 'partnership_document') {
-            $doc = PartnershipDocument::find($id);
-            if ($doc && $doc->file_path) {
-                $this->fileUrl = Storage::url($doc->file_path);
-                $this->downloadUrl = $downloadUrl ?? Storage::url($doc->file_path);
-                $this->title = $title ?? $doc->title ?? 'Pratinjau Dokumen Kerjasama';
-                $this->isOpen = true;
-
-                return;
-            }
         }
 
         // 3. Jika tipe dokumen adalah service / layanan
@@ -109,8 +120,14 @@ class PdfPreviewModal extends Component
 
             $doc = PartnershipDocument::find($id);
             if ($doc && $doc->file_path) {
-                $this->fileUrl = Storage::url($doc->file_path);
-                $this->downloadUrl = $downloadUrl ?? Storage::url($doc->file_path);
+                $this->fileUrl = URL::temporarySignedRoute(
+                    'kerjasama.document.preview',
+                    now()->addMinutes(15),
+                    ['document' => $doc->id],
+                    absolute: false
+                );
+                $this->downloadUrl = null;
+                $this->allowDownload = false;
                 $this->title = $title ?? $doc->title ?? 'Pratinjau Dokumen';
                 $this->isOpen = true;
 
@@ -124,6 +141,7 @@ class PdfPreviewModal extends Component
         $this->isOpen = false;
         $this->fileUrl = null;
         $this->downloadUrl = null;
+        $this->allowDownload = true;
         $this->title = 'Pratinjau Dokumen';
     }
 

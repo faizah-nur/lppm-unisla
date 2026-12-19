@@ -124,7 +124,7 @@
         <!-- Body Content (Grid 2 Kolom) -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-            <!-- Kiri: Abstrak & Pihak Terkait -->
+            <!-- Kiri: Uraian Ciptaan & Pihak Terkait -->
             <div class="lg:col-span-2 space-y-6">
                 <div class="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 sm:p-8">
                     <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
@@ -132,10 +132,10 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        Abstrak
+                        Uraian Ciptaan
                     </h2>
                     <div class="prose prose-sm sm:prose-base text-gray-600 leading-relaxed max-w-none">
-                        {!! $hki->abstrak ?: '<p class="text-gray-400 italic">Abstrak belum tersedia.</p>' !!}
+                        {!! $hki->uraian_ciptaan ?: '<p class="text-gray-400 italic">Uraian ciptaan belum tersedia.</p>' !!}
                     </div>
                 </div>
 

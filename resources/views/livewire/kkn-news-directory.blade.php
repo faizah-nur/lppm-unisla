@@ -81,7 +81,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
             <!-- KIRI: Grid Berita -->
-            <div class="lg:col-span-8">
+            <div data-pagination-section class="lg:col-span-8 scroll-mt-24">
                 @if ($news->count() > 0)
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         @foreach ($news as $item)

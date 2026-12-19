@@ -98,10 +98,10 @@ class HkiResource extends Resource
                             ->label('Tanggal Sertifikat'),
                     ])->columns(3),
 
-                Forms\Components\Section::make('Abstrak / Deskripsi')
+                Forms\Components\Section::make('Uraian Ciptaan')
                     ->schema([
-                        Forms\Components\RichEditor::make('abstrak')
-                            ->label('Abstrak HKI')
+                        Forms\Components\RichEditor::make('uraian_ciptaan')
+                            ->label('Uraian Ciptaan')
                             ->columnSpanFull(),
                     ]),
 

@@ -72,7 +72,7 @@
         @endif
 
         <!-- Grid Informasi -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div data-pagination-section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 scroll-mt-24">
             @forelse($informations as $info)
                 <x-information-card :info="$info" wire:key="info-page-{{ $info->id }}" />
             @empty

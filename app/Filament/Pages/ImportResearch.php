@@ -2,6 +2,8 @@
 
 namespace App\Filament\Pages;
 
+use App\Exports\GrantsExport;
+use App\Support\ExportExcelAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -24,6 +26,13 @@ class ImportResearch extends Page implements HasForms
     protected static string $view = 'filament.pages.import-research';
 
     public ?array $data = [];
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            ExportExcelAction::make(GrantsExport::class, 'rekap-penelitian', ['Penelitian']),
+        ];
+    }
 
     public function mount(): void
     {

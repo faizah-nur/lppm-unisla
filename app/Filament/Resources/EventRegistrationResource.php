@@ -4,7 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventRegistrationResource\Pages;
 use App\Jobs\GenerateAndSendCertificate;
-use App\Models\EventRegistration; // <-- TAMBAHAN IMPORT JOB
+use App\Models\EventRegistration;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -13,8 +13,8 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-
- // <-- TAMBAHAN IMPORT NOTIFIKASI
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 
 class EventRegistrationResource extends Resource
 {
@@ -34,20 +34,69 @@ class EventRegistrationResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Select::make('event_id')
-                    ->label('Event')
-                    ->relationship('event', 'title')
-                    ->disabled()
-                    ->columnSpanFull(),
-                Forms\Components\TextInput::make('full_name')
-                    ->label('Nama Lengkap')
-                    ->disabled(),
-                Forms\Components\TextInput::make('nip_nidn')
-                    ->label('NIP/NIDN')
-                    ->disabled(),
-                Forms\Components\TextInput::make('email')
-                    ->label('Email')
-                    ->disabled(),
+                Forms\Components\Section::make('Identitas Peserta')
+                    ->schema([
+                        Forms\Components\Select::make('event_id')
+                            ->label('Event')
+                            ->relationship('event', 'title')
+                            ->disabled()
+                            ->columnSpanFull(),
+                        Forms\Components\TextInput::make('full_name')
+                            ->label('Nama Lengkap')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('nip_nidn')
+                            ->label('NIP / NIDN')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('faculty')
+                            ->label('Fakultas / Unit')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('study_program')
+                            ->label('Program Studi')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('email')
+                            ->label('Email')
+                            ->disabled(),
+                        Forms\Components\TextInput::make('whatsapp')
+                            ->label('Nomor WhatsApp')
+                            ->disabled(),
+                    ])
+                    ->columns(2),
+
+                Forms\Components\Section::make('Jawaban & Berkas Tambahan')
+                    ->visible(fn (?EventRegistration $record) => is_array($record?->custom_answers) && count($record->custom_answers) > 0)
+                    ->schema(function (?EventRegistration $record): array {
+                        if (! $record || ! is_array($record->custom_answers)) {
+                            return [];
+                        }
+
+                        $fields = [];
+                        foreach ($record->custom_answers as $key => $item) {
+                            $label = (string) ($item['label'] ?? $key);
+                            $type = (string) ($item['type'] ?? 'text');
+                            $value = $item['value'] ?? null;
+
+                            if ($type === 'file') {
+                                $fileUrl = filled($value) ? Storage::url($value) : null;
+                                $fileName = (string) ($item['original_name'] ?? basename((string) $value));
+
+                                $fields[] = Forms\Components\Placeholder::make('custom_'.$key)
+                                    ->label($label)
+                                    ->content(fn () => $fileUrl
+                                        ? new HtmlString('<a href="'.e($fileUrl).'" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-emerald-700 font-semibold underline hover:text-emerald-900">Unduh / Buka: '.e($fileName).'</a>')
+                                        : '-')
+                                    ->columnSpanFull();
+                                continue;
+                            }
+
+                            $fields[] = Forms\Components\Placeholder::make('custom_'.$key)
+                                ->label($label)
+                                ->content(filled($value) ? (string) $value : '-')
+                                ->columnSpan($type === 'textarea' ? 'full' : 1);
+                        }
+
+                        return $fields;
+                    })
+                    ->columns(2),
             ]);
     }
 
@@ -68,13 +117,42 @@ class EventRegistrationResource extends Resource
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('nip_nidn')
-                    ->label('NIP/NIDN')
+                    ->label('NIP / NIDN')
+                    ->placeholder('-')
                     ->searchable(),
+
+                Tables\Columns\TextColumn::make('faculty')
+                    ->label('Fakultas')
+                    ->placeholder('-')
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('study_program')
+                    ->label('Program Studi')
+                    ->placeholder('-')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('email')
                     ->label('Email')
                     ->limit(30)
                     ->searchable(),
+
+                Tables\Columns\TextColumn::make('whatsapp')
+                    ->label('WhatsApp')
+                    ->placeholder('-')
+                    ->searchable()
+                    ->toggleable(),
+
+                Tables\Columns\TextColumn::make('custom_answers')
+                    ->label('Data Kustom')
+                    ->formatStateUsing(function ($state) {
+                        if (! is_array($state) || empty($state)) {
+                            return '-';
+                        }
+
+                        return count($state).' isian';
+                    })
+                    ->badge()
+                    ->color(fn ($state) => is_array($state) && count($state) > 0 ? 'info' : 'gray'),
 
                 Tables\Columns\IconColumn::make('is_certified')
                     ->label('Sertifikat Terkirim')
@@ -102,6 +180,8 @@ class EventRegistrationResource extends Resource
                     ->falseLabel('Belum Dikirim'),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make()
+                    ->label('Detail'),
                 Tables\Actions\Action::make('send_certificate')
                     ->label('Kirim Sertifikat')
                     ->icon('heroicon-o-envelope')

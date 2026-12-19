@@ -68,7 +68,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
             <!-- KIRI: Daftar Alur (Card Grid) -->
-            <div class="lg:col-span-8">
+            <div data-pagination-section class="lg:col-span-8 scroll-mt-24">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @forelse($flows as $flow)
                         <div

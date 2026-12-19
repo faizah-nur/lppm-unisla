@@ -52,7 +52,7 @@ class PartnershipDirectory extends Component
             ->when($this->filterType, fn ($q) => $q->where('type', $this->filterType))
             ->when($this->filterStatus, fn ($q) => $q->where('status', $this->filterStatus))
             ->latest()
-            ->paginate(12);
+            ->paginate(9);
 
         return view('livewire.partnership-directory', [
             'stats' => $stats,

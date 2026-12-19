@@ -5,7 +5,6 @@ namespace App\Support;
 use App\Models\Book;
 use App\Models\Hki;
 use App\Models\Information;
-use App\Models\KknGallery;
 use App\Models\KknNews;
 use App\Models\Product;
 use App\Models\Service;
@@ -78,22 +77,6 @@ class CategoryOptionManager
                 'Desain / Karya Seni',
                 'Produk Pangan / UMKM',
                 'Lainnya',
-            ],
-        ],
-        'kkn_gallery.category' => [
-            'model' => KknGallery::class,
-            'column' => 'category',
-            'nullable' => true,
-            'label' => 'Kategori',
-            'item_label' => 'Kategori',
-            'placeholder' => 'Contoh: Bakti Sosial',
-            'defaults' => [
-                'Penerjunan KKN',
-                'Program Kerja',
-                'Pengabdian Masyarakat',
-                'Monitoring & Evaluasi',
-                'Penarikan & Expo KKN',
-                'Dokumentasi Lainnya',
             ],
         ],
         'kkn_news.category' => [

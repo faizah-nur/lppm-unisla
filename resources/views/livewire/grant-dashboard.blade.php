@@ -122,7 +122,7 @@
         </div>
 
         <!-- 3. TABEL DATA -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+        <div data-pagination-section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-24">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>

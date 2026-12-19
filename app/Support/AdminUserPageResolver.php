@@ -12,6 +12,7 @@ use App\Filament\Resources\HkiResource;
 use App\Filament\Resources\InformationResource;
 use App\Filament\Resources\JournalResource;
 use App\Filament\Resources\KknFlowResource;
+use App\Filament\Resources\KknGalleryCategoryResource;
 use App\Filament\Resources\KknGalleryResource;
 use App\Filament\Resources\KknNewsResource;
 use App\Filament\Resources\OrganizationMemberResource;
@@ -124,11 +125,16 @@ class AdminUserPageResolver
                     ? route('kkn.alur.detail', $item->getKey())
                     : null,
             ],
+            KknGalleryCategoryResource::class => [
+                'label' => 'Halaman Galeri KKN',
+                'directory' => fn (): string => route('kkn.galeri'),
+                'detail' => fn (Model $item): string => route('kkn.galeri.detail', $item->getKey()),
+            ],
             KknGalleryResource::class => [
                 'label' => 'Halaman Galeri KKN',
                 'directory' => fn (): string => route('kkn.galeri'),
-                'detail' => fn (Model $item): ?string => ($item->is_active ?? true)
-                    ? route('kkn.galeri.detail', $item->getKey())
+                'detail' => fn (Model $item): ?string => ($item->is_active ?? true) && filled($item->kkn_gallery_category_id)
+                    ? route('kkn.galeri.detail', $item->kkn_gallery_category_id)
                     : null,
             ],
             KknNewsResource::class => [

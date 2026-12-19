@@ -10,7 +10,7 @@
                     <p class="text-gray-600 max-w-2xl mx-auto">Ikuti berbagai kegiatan menarik dari LPPM Unisla.</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div data-pagination-section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 scroll-mt-24">
                     @foreach ($events as $event)
                         <div
                             class="bg-white rounded-2xl shadow-sm hover:shadow-lg transition-shadow duration-300 flex flex-col border border-gray-100 overflow-hidden group">

@@ -1,11 +1,11 @@
 @php
 if (! isset($scrollTo)) {
-    $scrollTo = 'body';
+    $scrollTo = '[data-pagination-section]';
 }
 
 $scrollIntoViewJsSnippet = ($scrollTo !== false)
     ? <<<JS
-       (\$el.closest('{$scrollTo}') || document.querySelector('{$scrollTo}')).scrollIntoView()
+       (\$el.closest('{$scrollTo}') || document.querySelector('{$scrollTo}') || \$el.closest('section') || document.querySelector('main') || document.body).scrollIntoView({ behavior: 'smooth', block: 'start' })
     JS
     : '';
 @endphp

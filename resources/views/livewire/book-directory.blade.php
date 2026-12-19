@@ -75,6 +75,7 @@
         </div>
 
         <!-- Grid Buku (Cover Interaktif + Modal Detail) -->
+        <div data-pagination-section class="scroll-mt-24">
         @if ($books->count() > 0)
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5 sm:gap-6">
                 @foreach ($books as $book)
@@ -166,6 +167,7 @@
                 <p class="mt-1 text-sm text-gray-500">Coba gunakan kata kunci pencarian yang lain.</p>
             </div>
         @endif
+        </div>
 
     </div>
 

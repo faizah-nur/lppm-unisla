@@ -4,7 +4,6 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\KknGalleryResource\Pages;
 use App\Models\KknGallery;
-use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -19,7 +18,7 @@ class KknGalleryResource extends Resource
 
     protected static ?string $navigationGroup = 'KKN';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $navigationLabel = 'Galeri KKN';
 
@@ -35,23 +34,14 @@ class KknGalleryResource extends Resource
                 Forms\Components\Repeater::make('items')
                     ->label('Daftar Foto & Kegiatan Galeri KKN')
                     ->schema([
+                        self::makeCategoryField(),
+
                         Forms\Components\TextInput::make('title')
                             ->label('Nama Kegiatan')
                             ->placeholder('Contoh: Penerjunan Mahasiswa KKN Tematik Desa Sukamaju')
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-
-                        self::makeCategoryField(),
-
-                        Forms\Components\TextInput::make('year')
-                            ->label('Tahun')
-                            ->numeric()
-                            ->required()
-                            ->default((int) date('Y'))
-                            ->minValue(2000)
-                            ->maxValue((int) date('Y') + 5)
-                            ->helperText('Otomatis terisi tahun saat ini, tetap bisa diubah.'),
 
                         Forms\Components\FileUpload::make('images')
                             ->label('Gambar Kegiatan (Bisa pilih banyak sekaligus)')
@@ -94,21 +84,13 @@ class KknGalleryResource extends Resource
                 // Mode Edit: Mengedit 1 item galeri terpilih
                 Forms\Components\Section::make('Informasi Galeri Kegiatan')
                     ->schema([
+                        self::makeCategoryField(),
+
                         Forms\Components\TextInput::make('title')
                             ->label('Nama Kegiatan')
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-
-                        self::makeCategoryField(),
-
-                        Forms\Components\TextInput::make('year')
-                            ->label('Tahun')
-                            ->numeric()
-                            ->required()
-                            ->default((int) date('Y'))
-                            ->minValue(2000)
-                            ->maxValue((int) date('Y') + 5),
 
                         Forms\Components\FileUpload::make('image_path')
                             ->label('Gambar Kegiatan')
@@ -138,8 +120,40 @@ class KknGalleryResource extends Resource
 
     protected static function makeCategoryField(): Forms\Components\Select
     {
-        return CategoryOptionManager::makeSelect('kkn_gallery.category', 'category')
-            ->required();
+        return Forms\Components\Select::make('kkn_gallery_category_id')
+            ->label('Kategori Galeri')
+            ->relationship('galleryCategory', 'name')
+            ->searchable()
+            ->preload()
+            ->required()
+            ->columnSpanFull()
+            ->createOptionForm([
+                Forms\Components\TextInput::make('name')
+                    ->label('Nama Kategori Baru')
+                    ->placeholder('Contoh: KKN 2026')
+                    ->required()
+                    ->maxLength(255)
+                    ->unique('kkn_gallery_categories', 'name'),
+                Forms\Components\FileUpload::make('cover_image')
+                    ->label('Cover Kategori')
+                    ->image()
+                    ->disk('public')
+                    ->directory('kkn-gallery-categories')
+                    ->imageResizeMode('contain')
+                    ->imageResizeTargetWidth('800')
+                    ->imageResizeTargetHeight('800')
+                    ->imageEditor()
+                    ->imageEditorAspectRatios([
+                        null,
+                        '16:9',
+                        '1:1',
+                    ])
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(5120)
+                    ->required(),
+            ])
+            ->createOptionModalHeading('Tambah Kategori Galeri Baru')
+            ->helperText('Pilih kategori galeri yang sudah dibuat, atau klik + untuk menambahkan kategori & cover baru.');
     }
 
     public static function table(Table $table): Table
@@ -155,34 +169,29 @@ class KknGalleryResource extends Resource
                     ->searchable()
                     ->weight('medium')
                     ->limit(45),
-                Tables\Columns\TextColumn::make('category')
+                Tables\Columns\TextColumn::make('galleryCategory.name')
                     ->label('Kategori')
                     ->badge()
                     ->color('success')
-                    ->searchable(),
-                Tables\Columns\TextColumn::make('year')
-                    ->label('Tahun')
-                    ->badge()
-                    ->color('info')
-                    ->sortable(),
+                    ->searchable()
+                    ->sortable()
+                    ->placeholder('-'),
                 Tables\Columns\IconColumn::make('is_active')
                     ->label('Aktif')
                     ->boolean(),
+                Tables\Columns\TextColumn::make('created_at')
+                    ->label('Dibuat Pada')
+                    ->dateTime('d M Y')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('year', 'desc')
+            ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\SelectFilter::make('category')
+                Tables\Filters\SelectFilter::make('kkn_gallery_category_id')
                     ->label('Kategori')
-                    ->options(fn (): array => self::getCategoryOptions())
-                    ->searchable(),
-                Tables\Filters\SelectFilter::make('year')
-                    ->label('Tahun')
-                    ->options(fn (): array => KknGallery::query()
-                        ->whereNotNull('year')
-                        ->distinct()
-                        ->orderByDesc('year')
-                        ->pluck('year', 'year')
-                        ->all()),
+                    ->relationship('galleryCategory', 'name')
+                    ->searchable()
+                    ->preload(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
@@ -193,11 +202,6 @@ class KknGalleryResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
-    }
-
-    public static function getCategoryOptions(?string $currentCategory = null): array
-    {
-        return CategoryOptionManager::getOptions('kkn_gallery.category', $currentCategory);
     }
 
     public static function getPages(): array

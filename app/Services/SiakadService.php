@@ -59,12 +59,20 @@ class SiakadService
 
                 if (is_array($dosenList)) {
                     foreach ($dosenList as $dosen) {
-                        $dosenNidn = trim((string) ($dosen['NIDN'] ?? ''));
+                        $dosenNidn = trim((string) ($dosen['NIDN'] ?? $dosen['nidn'] ?? ''));
 
                         if ($dosenNidn === $cleanNidn) {
+                            $gelarDepan = trim((string) ($dosen['GELAR_DEPAN'] ?? $dosen['gelar_depan'] ?? ''));
+                            $gelarBelakang = trim((string) ($dosen['GELAR_BELAKANG'] ?? $dosen['gelar_belakang'] ?? ''));
+                            $rawName = trim((string) ($dosen['NAMA'] ?? $dosen['nama'] ?? 'Nama tidak ditemukan'));
+                            $fullName = trim(($gelarDepan !== '' ? $gelarDepan.' ' : '').$rawName.($gelarBelakang !== '' ? ', '.$gelarBelakang : ''));
+
                             $result = [
                                 'status' => true,
-                                'nama' => $dosen['NAMA'] ?? 'Nama tidak ditemukan',
+                                'nidn' => $dosenNidn,
+                                'nama' => $fullName !== '' ? $fullName : $rawName,
+                                'fakultas' => trim((string) ($dosen['FAKULTAS'] ?? $dosen['NAMA_FAKULTAS'] ?? $dosen['fakultas'] ?? '')),
+                                'prodi' => trim((string) ($dosen['PRODI'] ?? $dosen['NAMA_PRODI'] ?? $dosen['PROGRAM_STUDI'] ?? $dosen['prodi'] ?? '')),
                                 'message' => 'Dosen ditemukan.',
                             ];
                             Cache::put($cacheKey, $result, now()->addHours(24));

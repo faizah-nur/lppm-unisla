@@ -37,6 +37,27 @@ Route::get('/informasi/{id}', InformasiDetail::class)->name('informasi.detail');
 Route::get('/informasi', InformasiPage::class)->name('informasi.index');
 Route::get('/layanan', LayananPage::class)->name('layanan');
 Route::get('/kerjasama/direktori', PartnershipDirectory::class)->name('kerjasama.directory');
+Route::get('/kerjasama/dokumen/{document}/preview', function (\Illuminate\Http\Request $request, \App\Models\PartnershipDocument $document) {
+    if (! $request->hasValidRelativeSignature()) {
+        abort(403);
+    }
+
+    if (! $document->file_path) {
+        abort(404);
+    }
+
+    $disk = \Illuminate\Support\Facades\Storage::disk('public');
+    if (! $disk->exists($document->file_path)) {
+        abort(404);
+    }
+
+    return response()->file($disk->path($document->file_path), [
+        'Content-Type' => 'application/pdf',
+        'Content-Disposition' => 'inline; filename="dokumen-kerjasama.pdf"',
+        'X-Content-Type-Options' => 'nosniff',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+    ]);
+})->name('kerjasama.document.preview');
 
 // Route untuk menampilkan daftar event (bisa ditaruh di Beranda)
 Route::get('/event', EventList::class)->name('event.list');

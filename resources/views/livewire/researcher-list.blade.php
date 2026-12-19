@@ -101,6 +101,7 @@
         </div>
 
         <!-- 4. GRID KARTU PENELITI -->
+        <div data-pagination-section class="scroll-mt-24">
         @if ($researchers->count() > 0)
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 @foreach ($researchers as $researcher)
@@ -204,6 +205,7 @@
                 <p class="text-sm text-gray-500">Coba gunakan kata kunci lain atau kosongkan kolom pencarian.</p>
             </div>
         @endif
+        </div>
 
     </div>
 </div>

@@ -190,12 +190,12 @@
                     </div>
                 </div>
 
-                <a href="{{ route('produk.directory') }}" wire:navigate
+                {{-- <a href="{{ route('produk.directory') }}" wire:navigate
                     class="relative flex items-center px-2 lg:px-3 py-2 text-white/90 hover:text-amber-400 text-sm lg:text-[15px] font-medium transition-colors duration-200 focus:outline-none">
                     Produk & Jasa
                     <span
                         class="absolute left-2 lg:left-3 right-2 lg:right-3 -bottom-0.5 h-0.5 bg-amber-400 rounded-full scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left"></span>
-                </a>
+                </a> --}}
 
                 <a href="{{ route('layanan') }}" wire:navigate
                     class="relative px-2 lg:px-3 py-2 text-white/90 hover:text-amber-400 text-sm lg:text-[15px] font-medium transition-colors duration-200 group">
@@ -356,10 +356,10 @@
 
                 <!-- Produk & Layanan -->
                 <div class="py-2 border-t border-emerald-800/50 mt-2 pt-3 flex flex-col space-y-1">
-                    <a href="{{ route('produk.directory') }}" wire:navigate @click="mobileMenuOpen = false"
+                    {{-- <a href="{{ route('produk.directory') }}" wire:navigate @click="mobileMenuOpen = false"
                         class="py-2 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 font-medium transition-colors">
                         Produk & Jasa
-                    </a>
+                    </a> --}}
                     <a href="{{ route('layanan') }}" wire:navigate @click="mobileMenuOpen = false"
                         class="py-2 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 font-medium transition-colors">
                         Layanan & Download

@@ -194,6 +194,7 @@
         </div>
 
         <!-- 5. GRID DOKUMEN -->
+        <div data-pagination-section class="scroll-mt-24">
         <div class="flex items-center justify-between mb-6">
             <h2 class="text-xl md:text-2xl font-bold text-emerald-950 flex items-center gap-2.5">
                 Daftar Dokumen MoU, MoA & SPK
@@ -334,7 +335,7 @@
                         <div class="p-5 pt-0 bg-white">
                             @if ($doc->file_path)
                                 <button type="button"
-                                    wire:click="$dispatch('open-preview-modal', { id: {{ $doc->id }}, type: 'partnership', url: '{{ Storage::url($doc->file_path) }}', title: '{{ addslashes($doc->title) }}' })"
+                                    wire:click="$dispatch('open-preview-modal', { id: {{ $doc->id }}, type: 'partnership', title: {{ \Illuminate\Support\Js::from($doc->title) }} })"
                                     class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-xs hover:shadow-md hover:shadow-emerald-900/10 transition-all duration-200 text-sm cursor-pointer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -388,9 +389,10 @@
                 @endif
             </div>
         @endif
-
-        <!-- Komponen Modal Pratinjau Dokumen PDF -->
-        <livewire:pdf-preview-modal />
+        </div>
 
     </div>
+
+    <!-- Komponen Modal Pratinjau Dokumen PDF (di luar container z-10) -->
+    <livewire:pdf-preview-modal />
 </div>
