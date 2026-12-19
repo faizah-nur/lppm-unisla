@@ -4,31 +4,9 @@ namespace App\Imports;
 
 use App\Models\Book;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Maatwebsite\Excel\Concerns\ToCollection;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 
-class BooksImport implements SkipsEmptyRows, ToCollection, WithHeadingRow, WithMultipleSheets
+class BooksImport extends BaseSpreadsheetImport
 {
-    public int $insertedCount = 0;
-
-    public int $updatedCount = 0;
-
-    public int $skippedCount = 0;
-
-    /** @var list<string> */
-    public array $errors = [];
-
-    public function __construct(protected bool $updateExisting = false) {}
-
-    public function sheets(): array
-    {
-        return [
-            0 => $this,
-        ];
-    }
-
     public function collection(Collection $rows): void
     {
         $maxYear = (int) date('Y') + 1;
@@ -60,15 +38,13 @@ class BooksImport implements SkipsEmptyRows, ToCollection, WithHeadingRow, WithM
 
             $rawPages = $this->firstFilled($data, ['jumlah_halaman', 'halaman', 'pages']);
             $pages = $this->parseInt($rawPages);
-            if ($rawPages !== null && ($pages === null || $pages < 1)) {
+            if ($rawPages !== null && $rawPages !== '-' && ($pages === null || $pages < 1)) {
                 $rowErrors[] = 'jumlah_halaman harus berupa angka bulat positif';
             }
 
-            $gdriveUrl = $this->firstFilled($data, ['tautan_google_drive', 'link_google_drive', 'gdrive_url']);
-            if ($gdriveUrl === '-') {
-                $gdriveUrl = null;
-            }
-            if ($gdriveUrl !== null && ! filter_var($gdriveUrl, FILTER_VALIDATE_URL)) {
+            $rawGdrive = $this->normalizeOptionalText($this->firstFilled($data, ['tautan_google_drive', 'link_google_drive', 'gdrive_url']));
+            $gdriveUrl = $this->validateOptionalUrl($rawGdrive);
+            if ($rawGdrive !== null && $gdriveUrl === null) {
                 $rowErrors[] = 'tautan_google_drive harus berupa URL valid (https://...)';
             }
 
@@ -93,7 +69,7 @@ class BooksImport implements SkipsEmptyRows, ToCollection, WithHeadingRow, WithM
                 'year' => $year,
                 'pages' => $pages,
                 'gdrive_url' => $gdriveUrl,
-                'show_gdrive_public' => $this->parseBoolean($this->firstFilled($data, ['tampil_gdrive_publik', 'tampil_publik', 'show_gdrive_public'])),
+                'show_gdrive_public' => $this->parseBoolean($this->firstFilled($data, ['tampil_gdrive_publik', 'tampil_publik', 'show_gdrive_public']), false),
             ];
 
             if ($this->updateExisting) {
@@ -122,61 +98,5 @@ class BooksImport implements SkipsEmptyRows, ToCollection, WithHeadingRow, WithM
         return Book::whereRaw('LOWER(title) = ?', [mb_strtolower($title)])
             ->where('year', $year)
             ->first();
-    }
-
-    protected function isBlankRow(array $row): bool
-    {
-        foreach ($row as $value) {
-            if ($value !== null && trim((string) $value) !== '') {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    protected function firstFilled(array $row, array $keys): ?string
-    {
-        foreach ($keys as $key) {
-            if (array_key_exists($key, $row)) {
-                $val = trim((string) ($row[$key] ?? ''));
-                if ($val !== '') {
-                    return $val;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    protected function normalizeOptionalText(?string $value): ?string
-    {
-        if ($value === null || $value === '' || $value === '-') {
-            return null;
-        }
-
-        return $value;
-    }
-
-    protected function parseInt(?string $value): ?int
-    {
-        if ($value === null || $value === '' || $value === '-') {
-            return null;
-        }
-
-        if (! is_numeric($value)) {
-            return null;
-        }
-
-        return (int) round((float) $value);
-    }
-
-    protected function parseBoolean(?string $value): bool
-    {
-        if ($value === null) {
-            return false;
-        }
-
-        return in_array(mb_strtolower(trim($value)), ['ya', 'yes', 'y', '1', 'true', 'aktif', 'publik'], true);
     }
 }

@@ -1,4 +1,32 @@
-<div x-data="{ scrollY: 0 }" x-init="window.addEventListener('scroll', () => scrollY = window.scrollY, { passive: true })">
+@php
+    $slidesToRender = $heroSlides->isNotEmpty()
+        ? $heroSlides
+        : collect([
+            (object) [
+                'tagline' => 'Tentang Kami',
+                'title' => 'Profil litbangpemas',
+                'description' => 'Mengenal lebih dekat Lembaga Penelitian dan Pengabdian kepada Masyarakat Universitas Islam Lamongan.',
+                'image' => null,
+                'btn_text' => 'Visi & Misi',
+                'btn_link' => '#visi-misi',
+            ],
+        ]);
+@endphp
+
+<div x-data="{
+    scrollY: 0,
+    activeSlide: 0,
+    slides: {{ $slidesToRender->count() }},
+    timer: null,
+    init() {
+        window.addEventListener('scroll', () => this.scrollY = window.scrollY, { passive: true });
+        if (this.slides > 1) {
+            this.timer = setInterval(() => {
+                this.activeSlide = (this.activeSlide + 1) % this.slides;
+            }, 6000);
+        }
+    }
+}">
     <!-- ============ HERO SECTION ============ -->
     <div
         class="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 pt-28 pb-20 lg:pb-28 overflow-hidden">
@@ -11,107 +39,144 @@
         </div>
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
-
-                <!-- ===== TEKS (KIRI) ===== -->
-                <div class="text-center lg:text-left order-2 lg:order-1">
-                    <!-- Breadcrumb -->
-                    <nav class="inline-flex items-center gap-2 text-xs sm:text-sm text-emerald-200/70 mb-6"
-                        aria-label="Breadcrumb">
-                        <a href="/" class="hover:text-yellow-300 transition-colors">Beranda</a>
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                        <span class="text-emerald-100">Profil</span>
-                    </nav>
-
+            <div class="grid grid-cols-1">
+                @foreach ($slidesToRender as $index => $slide)
                     <div
-                        class="reveal inline-flex items-center gap-2 bg-yellow-400/15 text-yellow-300 border border-yellow-400/30 font-semibold px-4 py-1.5 rounded-full text-xs sm:text-sm mb-5 backdrop-blur-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
-                        Tentang Kami
-                    </div>
+                        class="col-start-1 row-start-1 transition-opacity duration-700 ease-in-out"
+                        x-show="activeSlide === {{ $index }}"
+                        x-transition:enter="opacity-0"
+                        x-transition:enter-start="opacity-0"
+                        x-transition:enter-end="opacity-100"
+                        x-transition:leave="opacity-100"
+                        x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0"
+                    >
+                        <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
 
-                    <h1
-                        class="reveal text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">
-                        Profil <span
-                            class="bg-gradient-to-r from-yellow-300 to-emerald-300 bg-clip-text text-transparent">litbangpemas</span>
-                    </h1>
-
-                    <p
-                        class="reveal text-emerald-100/80 text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
-                        Mengenal lebih dekat Lembaga Penelitian dan Pengabdian kepada Masyarakat
-                        Universitas Islam Lamongan.
-                    </p>
-
-                    <div class="reveal flex flex-wrap justify-center lg:justify-start gap-3">
-                        <a href="#visi-misi"
-                            class="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg shadow-yellow-500/20 transition-all duration-300 hover:-translate-y-0.5">
-                            Visi & Misi
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                            </svg>
-                        </a>
-                        <a href="#struktur"
-                            class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-xl border border-white/20 backdrop-blur-sm transition-colors duration-300">
-                            Struktur Organisasi
-                        </a>
-                    </div>
-                </div>
-
-                <!-- ===== GAMBAR KAMPUS (KANAN, ANIMASI) ===== -->
-                <div class="order-1 lg:order-2 flex items-center justify-center lg:justify-end">
-                    <div class="relative w-full max-w-md lg:max-w-lg">
-
-                        <!-- Glow dekoratif di belakang -->
-                        <div
-                            class="absolute -inset-6 bg-gradient-to-tr from-yellow-400/30 via-emerald-400/20 to-emerald-500/30 rounded-[2.5rem] blur-3xl animate-pulse-slow">
-                        </div>
-
-                        <!-- Blob berputar pelan di belakang gambar -->
-                        <div
-                            class="absolute -inset-3 bg-gradient-to-tr from-yellow-400/40 to-emerald-400/40 rounded-[2rem] rotate-6 animate-blob">
-                        </div>
-
-                        <!-- Kartu gambar dengan parallax halus -->
-                        <div class="relative rounded-[2rem] overflow-hidden ring-1 ring-white/20 shadow-2xl shadow-emerald-950/60 bg-emerald-900"
-                            :style="`transform: translateY(${Math.min(scrollY * 0.06, 30)}px)`">
-                            <img src="img/rektor.jpeg" alt="Kampus UNISLA"
-                                class="w-full h-64 sm:h-80 lg:h-[420px] object-cover transition-transform duration-[1200ms] ease-out hover:scale-105">
-                            <!-- Overlay gradien tipis bawah -->
-                            <div
-                                class="absolute inset-0 bg-gradient-to-t from-emerald-950/60 via-transparent to-transparent">
-                            </div>
-
-                            <!-- Badge floating di pojok -->
-                            <div
-                                class="absolute bottom-4 left-4 right-4 flex items-center gap-3 bg-emerald-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3">
-                                <div
-                                    class="w-10 h-10 rounded-xl bg-yellow-400/20 flex items-center justify-center flex-shrink-0">
-                                    <svg class="w-5 h-5 text-yellow-300" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                            <!-- ===== TEKS (KIRI) ===== -->
+                            <div class="text-center lg:text-left order-2 lg:order-1">
+                                <!-- Breadcrumb -->
+                                <nav class="inline-flex items-center gap-2 text-xs sm:text-sm text-emerald-200/70 mb-6"
+                                    aria-label="Breadcrumb">
+                                    <a href="/" class="hover:text-yellow-300 transition-colors">Beranda</a>
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                                     </svg>
-                                </div>
-                                <div class="min-w-0">
-                                    <p class="text-white font-semibold text-sm truncate">Universitas Islam Lamongan</p>
-                                    <p class="text-emerald-200/70 text-xs">Kampus Inovasi & Riset</p>
+                                    <span class="text-emerald-100">Profil</span>
+                                </nav>
+
+                                @if ($slide->tagline)
+                                    <div>
+                                        <div
+                                            class="inline-flex items-center gap-2 bg-yellow-400/15 text-yellow-300 border border-yellow-400/30 font-semibold px-4 py-1.5 rounded-full text-xs sm:text-sm mb-5 backdrop-blur-sm">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+                                            {{ $slide->tagline }}
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <h1
+                                    class="text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-5 leading-tight">
+                                    {{ $slide->title }}
+                                </h1>
+
+                                <p
+                                    class="text-emerald-100/80 text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+                                    {{ $slide->description }}
+                                </p>
+
+                                <div class="flex flex-wrap justify-center lg:justify-start gap-3">
+                                    @if ($slide->btn_text)
+                                        <a href="{{ $slide->btn_link ?: '#visi-misi' }}"
+                                            class="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg shadow-yellow-500/20 transition-all duration-300 hover:-translate-y-0.5">
+                                            {{ $slide->btn_text }}
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                                            </svg>
+                                        </a>
+                                    @endif
+                                    <a href="#struktur"
+                                        class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-xl border border-white/20 backdrop-blur-sm transition-colors duration-300">
+                                        Struktur Organisasi
+                                    </a>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Ornamen titik-titik dekoratif -->
-                        <div class="absolute -top-4 -right-4 w-24 h-24 opacity-30"
-                            style="background-image: radial-gradient(circle, rgba(250,204,21,.9) 1.5px, transparent 1.5px); background-size: 12px 12px;">
-                        </div>
-                        <div class="absolute -bottom-4 -left-4 w-20 h-20 opacity-30"
-                            style="background-image: radial-gradient(circle, rgba(52,211,153,.9) 1.5px, transparent 1.5px); background-size: 12px 12px;">
+                            <!-- ===== GAMBAR KAMPUS (KANAN, ANIMASI) ===== -->
+                            <div class="order-1 lg:order-2 flex items-center justify-center lg:justify-end">
+                                <div class="relative w-full max-w-md lg:max-w-lg">
+
+                                    <!-- Glow dekoratif di belakang -->
+                                    <div
+                                        class="absolute -inset-6 bg-gradient-to-tr from-yellow-400/30 via-emerald-400/20 to-emerald-500/30 rounded-[2.5rem] blur-3xl animate-pulse-slow">
+                                    </div>
+
+                                    <!-- Blob berputar pelan di belakang gambar -->
+                                    <div
+                                        class="absolute -inset-3 bg-gradient-to-tr from-yellow-400/40 to-emerald-400/40 rounded-[2rem] rotate-6 animate-blob">
+                                    </div>
+
+                                    <!-- Kartu gambar dengan parallax halus -->
+                                    <div class="relative rounded-[2rem] overflow-hidden ring-1 ring-white/20 shadow-2xl shadow-emerald-950/60 bg-emerald-900"
+                                        :style="`transform: translateY(${Math.min(scrollY * 0.06, 30)}px)`">
+                                        <img src="{{ $slide->image ? Storage::url($slide->image) : asset('img/rektor.jpeg') }}"
+                                            alt="{{ $slide->title }}"
+                                            class="w-full h-64 sm:h-80 lg:h-[420px] object-cover transition-transform duration-[1200ms] ease-out hover:scale-105">
+                                        <!-- Overlay gradien tipis bawah -->
+                                        <div
+                                            class="absolute inset-0 bg-gradient-to-t from-emerald-950/60 via-transparent to-transparent">
+                                        </div>
+
+                                        <!-- Badge floating di pojok -->
+                                        <div
+                                            class="absolute bottom-4 left-4 right-4 flex items-center gap-3 bg-emerald-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3">
+                                            <div
+                                                class="w-10 h-10 rounded-xl bg-yellow-400/20 flex items-center justify-center flex-shrink-0">
+                                                <svg class="w-5 h-5 text-yellow-300" fill="none" stroke="currentColor"
+                                                    viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                                </svg>
+                                            </div>
+                                            <div class="min-w-0">
+                                                <p class="text-white font-semibold text-sm truncate">Universitas Islam Lamongan</p>
+                                                <p class="text-emerald-200/70 text-xs truncate">
+                                                    {{ $slide->tagline ?: 'Kampus Inovasi & Riset' }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ornamen titik-titik dekoratif -->
+                                    <div class="absolute -top-4 -right-4 w-24 h-24 opacity-30"
+                                        style="background-image: radial-gradient(circle, rgba(250,204,21,.9) 1.5px, transparent 1.5px); background-size: 12px 12px;">
+                                    </div>
+                                    <div class="absolute -bottom-4 -left-4 w-20 h-20 opacity-30"
+                                        style="background-image: radial-gradient(circle, rgba(52,211,153,.9) 1.5px, transparent 1.5px); background-size: 12px 12px;">
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
-                </div>
-
+                @endforeach
             </div>
+
+            {{-- Navigasi Slider jika slide lebih dari 1 --}}
+            @if ($slidesToRender->count() > 1)
+                <div class="mt-10 flex items-center justify-center gap-2 relative z-10">
+                    <template x-for="i in slides" :key="i">
+                        <button
+                            type="button"
+                            @click="activeSlide = i - 1"
+                            aria-label="Ke slide"
+                            class="h-2.5 rounded-full transition-all duration-300"
+                            :class="activeSlide === (i - 1) ? 'w-8 bg-yellow-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"
+                        ></button>
+                    </template>
+                </div>
+            @endif
         </div>
     </div>
 

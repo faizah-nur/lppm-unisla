@@ -376,7 +376,7 @@
                     @keydown.enter.prevent="go()"
                     type="text"
                     class="unisla-cmd-input"
-                    placeholder="Ketik nama menu atau grup (mis. Data HKI, Galeri KKN, Produk)..."
+                    placeholder="Ketik nama menu atau grup (mis. Data HKI, Galeri KKN, Buku)..."
                     autocomplete="off"
                 >
                 <button type="button" @click="close()" class="unisla-cmd-kbd" style="cursor: pointer;">ESC</button>

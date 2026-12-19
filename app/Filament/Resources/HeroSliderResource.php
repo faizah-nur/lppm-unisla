@@ -30,6 +30,15 @@ class HeroSliderResource extends Resource
             ->schema([
                 Forms\Components\Section::make('Konten Slider')
                     ->schema([
+                        Forms\Components\Select::make('placement')
+                            ->label('Penempatan Hero')
+                            ->options(HeroSlider::placementOptions())
+                            ->default(HeroSlider::PLACEMENT_HOME)
+                            ->required()
+                            ->native(false)
+                            ->helperText('Pilih apakah hero/slider ini ditampilkan pada halaman Beranda atau halaman Profil litbangpemas.')
+                            ->columnSpanFull(),
+
                         Forms\Components\TextInput::make('tagline')
                             ->label('Tagline (Opsional)')
                             ->maxLength(255)
@@ -99,9 +108,9 @@ class HeroSliderResource extends Resource
                             ]),
 
                         Forms\Components\Toggle::make('is_active')
-                            ->label('Tampilkan di Beranda')
+                            ->label('Tampilkan di Website')
                             ->default(true)
-                            ->helperText('Jika dimatikan, slider tidak akan muncul di beranda.'),
+                            ->helperText('Jika dimatikan, slide tidak akan muncul di halaman terkait.'),
                     ])->columns(2),
             ]);
     }
@@ -112,8 +121,16 @@ class HeroSliderResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('image')
                     ->label('Gambar')
+                    ->disk('public')
+                    ->defaultImageUrl(fn ($record) => $record?->placement === HeroSlider::PLACEMENT_PROFILE ? url('img/rektor.jpeg') : null)
                     ->height(50)
                     ->width(80),
+                Tables\Columns\TextColumn::make('placement')
+                    ->label('Halaman')
+                    ->badge()
+                    ->formatStateUsing(fn (?string $state): string => HeroSlider::placementOptions()[$state] ?? 'Halaman Beranda')
+                    ->color(fn (?string $state): string => $state === HeroSlider::PLACEMENT_PROFILE ? 'warning' : 'success')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul')
                     ->searchable()
@@ -131,6 +148,9 @@ class HeroSliderResource extends Resource
                     ->sortable(),
             ])
             ->filters([
+                Tables\Filters\SelectFilter::make('placement')
+                    ->label('Penempatan Hero')
+                    ->options(HeroSlider::placementOptions()),
                 Tables\Filters\TernaryFilter::make('is_active')
                     ->label('Status Aktif'),
             ])

@@ -42,6 +42,7 @@ class ProfileResource extends Resource
                             ->columnSpanFull(),
                     ]),
                 Forms\Components\Section::make('Sejarah')
+                    ->description('Catatan: Konten & gambar Hero halaman Profil dikelola melalui menu Konten Web → Hero Slider (pilih penempatan Halaman Profil litbangpemas).')
                     ->schema([
                         Forms\Components\RichEditor::make('history')
                             ->label('Sejarah litbangpemas')

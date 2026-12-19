@@ -156,13 +156,13 @@ class AdminUserPageResolver
                 'label' => 'Halaman Kerjasama',
                 'directory' => fn (): string => route('kerjasama.directory'),
             ],
-            ProductResource::class => [
-                'label' => 'Halaman Produk & Jasa',
-                'directory' => fn (): string => route('produk.directory'),
-                'detail' => fn (Model $item): ?string => ($item->is_active ?? true)
-                    ? route('produk.detail', $item->getKey())
-                    : null,
-            ],
+            // ProductResource::class => [
+            //     'label' => 'Halaman Produk & Jasa',
+            //     'directory' => fn (): string => route('produk.directory'),
+            //     'detail' => fn (Model $item): ?string => ($item->is_active ?? true)
+            //         ? route('produk.detail', $item->getKey())
+            //         : null,
+            // ],
             ProfileResource::class => [
                 'label' => 'Halaman Profil',
                 'directory' => fn (): string => route('profil'),

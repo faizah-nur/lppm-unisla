@@ -87,9 +87,9 @@ Route::get('/publikasi/hki', HkiDirectory::class)->name('publikasi.hki');
 Route::get('/publikasi/hki/{id}', HkiDetail::class)->name('publikasi.hki.detail');
 // Buku
 Route::get('/publikasi/buku', BookDirectory::class)->name('publikasi.buku');
-// produk
-Route::get('/produk-jasa', ProductDirectory::class)->name('produk.directory');
-Route::get('/produk-jasa/{id}', ProductDetail::class)->name('produk.detail');
+// produk (disembunyikan sementara)
+// Route::get('/produk-jasa', ProductDirectory::class)->name('produk.directory');
+// Route::get('/produk-jasa/{id}', ProductDetail::class)->name('produk.detail');
 // kkn
 Route::get('/kkn/alur', KknFlowDirectory::class)->name('kkn.alur');
 Route::get('/kkn/alur/{id}', KknFlowDetail::class)->name('kkn.alur.detail');

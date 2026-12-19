@@ -45,10 +45,12 @@ class JournalResource extends Resource
                         Forms\Components\FileUpload::make('cover_image')
                             ->label('Cover Jurnal')
                             ->image()
+                            ->disk('public')
                             ->directory('journal-covers')
                             ->imageResizeMode('cover')
                             ->imageCropAspectRatio('3:4') // Rasio cover buku/jurnal
-                            ->required(),
+                            ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : '')
+                            ->helperText('Unggah cover jurnal (opsional jika ditambahkan lewat import Excel).'),
                             
                         Forms\Components\Toggle::make('is_active')
                             ->label('Tampilkan di Website')

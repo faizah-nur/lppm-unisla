@@ -15,12 +15,12 @@
         $publicationCount = $journalCount + $bookCount + $hkiCount;
 
         $partnerCount = \App\Models\Partner::count();
-        $productCount = \App\Models\Product::where('is_active', true)->count();
+        // $productCount = \App\Models\Product::where('is_active', true)->count();
         $kknFlowCount = \App\Models\KknFlow::where('is_active', true)->count();
         $kknGalleryCount = \App\Models\KknGallery::where('is_active', true)->count();
         $serviceCount = \App\Models\Service::count();
 
-        $latestProducts = \App\Models\Product::where('is_active', true)->latest('creation_date')->take(3)->get();
+        // $latestProducts = \App\Models\Product::where('is_active', true)->latest('creation_date')->take(3)->get();
 
         $featuredPartners = \App\Models\Partner::withCount('documents')->orderByDesc('documents_count')->take(8)->get();
     @endphp
@@ -161,7 +161,7 @@
                 'icon' =>
                     'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253',
             ],
-            [
+            /* [
                 'title' => 'Produk & Jasa Inovasi',
                 'badge' => number_format($productCount) . ' Produk',
                 'description' =>
@@ -169,7 +169,7 @@
                 'url' => route('produk.directory'),
                 'cta' => 'Lihat Produk & Jasa',
                 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
-            ],
+            ], */
             [
                 'title' => 'Kuliah Kerja Nyata (KKN)',
                 'badge' => number_format($kknFlowCount) . ' Skema · ' . number_format($kknGalleryCount) . ' Galeri',
@@ -203,8 +203,8 @@
                     </div>
                     <h2 class="text-3xl md:text-4xl font-bold text-emerald-950">Direktori &amp; Layanan LPPM</h2>
                     <p class="text-gray-600 max-w-2xl mt-2">
-                        Akses cepat ke basis data penelitian, pengabdian kepada masyarakat, publikasi ilmiah, produk
-                        inovasi, KKN, serta dokumen layanan resmi.
+                        Akses cepat ke basis data penelitian, pengabdian kepada masyarakat, publikasi ilmiah,
+                        KKN, serta dokumen layanan resmi.
                     </p>
                 </div>
 
@@ -333,7 +333,7 @@
         </div>
     </section>
 
-    <!-- 5. PRODUK & INOVASI TERBARU (Dinamis jika ada data) -->
+    {{-- 5. PRODUK & INOVASI TERBARU (Disembunyikan sementara)
     @if ($latestProducts->isNotEmpty())
         <section class="max-w-7xl mx-auto pb-16 px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
@@ -403,6 +403,7 @@
             </div>
         </section>
     @endif
+    --}}
 
     <!-- 6. MITRA KERJASAMA STRATEGIS -->
     <section class="max-w-7xl mx-auto pb-20 px-4 sm:px-6 lg:px-8">

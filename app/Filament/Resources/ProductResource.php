@@ -21,6 +21,13 @@ class ProductResource extends Resource
     protected static ?string $modelLabel = 'Produk';
     protected static ?string $pluralModelLabel = 'Produk & Jasa';
 
+    protected static bool $shouldRegisterNavigation = false;
+
+    public static function canAccess(): bool
+    {
+        return false;
+    }
+
     public static function form(Form $form): Form
     {
         return $form

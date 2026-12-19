@@ -54,6 +54,14 @@
                             @if ($journal->cover_image)
                                 <img src="{{ Storage::url($journal->cover_image) }}" alt="Cover {{ $journal->title }}"
                                     class="w-full h-auto block transition-transform duration-500 group-hover:scale-105">
+                            @else
+                                <div class="w-full aspect-[3/4] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-700 p-6 text-center">
+                                    <svg class="w-12 h-12 mb-2 opacity-70" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                    <span class="text-xs font-semibold line-clamp-2">{{ $journal->title }}</span>
+                                </div>
                             @endif
                         </div>
 
