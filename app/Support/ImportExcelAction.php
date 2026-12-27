@@ -37,7 +37,8 @@ class ImportExcelAction
         string $modalHeading,
         string $modalDescription,
         string $itemLabel,
-        string $updateExistingHelper
+        string $updateExistingHelper,
+        bool $defaultUpdateExisting = false,
     ): Action {
         return Action::make('import_excel')
             ->label('Import Excel')
@@ -63,7 +64,7 @@ class ImportExcelAction
                 Forms\Components\Toggle::make('update_existing')
                     ->label("Perbarui jika data {$itemLabel} sudah ada")
                     ->helperText($updateExistingHelper)
-                    ->default(false),
+                    ->default($defaultUpdateExisting),
             ])
             ->action(function (array $data) use ($importClass, $itemLabel): void {
                 $relativePath = $data['file'] ?? null;

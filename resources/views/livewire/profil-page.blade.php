@@ -5,7 +5,8 @@
             (object) [
                 'tagline' => 'Tentang Kami',
                 'title' => 'Profil litbangpemas',
-                'description' => 'Mengenal lebih dekat Lembaga Penelitian dan Pengabdian kepada Masyarakat Universitas Islam Lamongan.',
+                'description' =>
+                    'Mengenal lebih dekat Lembaga Penelitian dan Pengabdian kepada Masyarakat Universitas Islam Lamongan.',
                 'image' => null,
                 'btn_text' => 'Visi & Misi',
                 'btn_link' => '#visi-misi',
@@ -41,16 +42,11 @@
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1">
                 @foreach ($slidesToRender as $index => $slide)
-                    <div
-                        class="col-start-1 row-start-1 transition-opacity duration-700 ease-in-out"
-                        x-show="activeSlide === {{ $index }}"
-                        x-transition:enter="opacity-0"
-                        x-transition:enter-start="opacity-0"
-                        x-transition:enter-end="opacity-100"
-                        x-transition:leave="opacity-100"
-                        x-transition:leave-start="opacity-100"
-                        x-transition:leave-end="opacity-0"
-                    >
+                    <div class="col-start-1 row-start-1 transition-opacity duration-700 ease-in-out"
+                        x-show="activeSlide === {{ $index }}" x-transition:enter="opacity-0"
+                        x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
+                        x-transition:leave="opacity-100" x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0">
                         <div class="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
 
                             <!-- ===== TEKS (KIRI) ===== -->
@@ -60,7 +56,8 @@
                                     aria-label="Breadcrumb">
                                     <a href="/" class="hover:text-yellow-300 transition-colors">Beranda</a>
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 5l7 7-7 7" />
                                     </svg>
                                     <span class="text-emerald-100">Profil</span>
                                 </nav>
@@ -90,7 +87,8 @@
                                         <a href="{{ $slide->btn_link ?: '#visi-misi' }}"
                                             class="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg shadow-yellow-500/20 transition-all duration-300 hover:-translate-y-0.5">
                                             {{ $slide->btn_text }}
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M13 7l5 5m0 0l-5 5m5-5H6" />
                                             </svg>
@@ -133,14 +131,16 @@
                                             class="absolute bottom-4 left-4 right-4 flex items-center gap-3 bg-emerald-950/60 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3">
                                             <div
                                                 class="w-10 h-10 rounded-xl bg-yellow-400/20 flex items-center justify-center flex-shrink-0">
-                                                <svg class="w-5 h-5 text-yellow-300" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                <svg class="w-5 h-5 text-yellow-300" fill="none"
+                                                    stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                                        stroke-width="2"
                                                         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                                 </svg>
                                             </div>
                                             <div class="min-w-0">
-                                                <p class="text-white font-semibold text-sm truncate">Universitas Islam Lamongan</p>
+                                                <p class="text-white font-semibold text-sm truncate">Universitas Islam
+                                                    Lamongan</p>
                                                 <p class="text-emerald-200/70 text-xs truncate">
                                                     {{ $slide->tagline ?: 'Kampus Inovasi & Riset' }}
                                                 </p>
@@ -167,13 +167,9 @@
             @if ($slidesToRender->count() > 1)
                 <div class="mt-10 flex items-center justify-center gap-2 relative z-10">
                     <template x-for="i in slides" :key="i">
-                        <button
-                            type="button"
-                            @click="activeSlide = i - 1"
-                            aria-label="Ke slide"
+                        <button type="button" @click="activeSlide = i - 1" aria-label="Ke slide"
                             class="h-2.5 rounded-full transition-all duration-300"
-                            :class="activeSlide === (i - 1) ? 'w-8 bg-yellow-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"
-                        ></button>
+                            :class="activeSlide === (i - 1) ? 'w-8 bg-yellow-400' : 'w-2.5 bg-white/40 hover:bg-white/70'"></button>
                     </template>
                 </div>
             @endif
@@ -250,7 +246,6 @@
                 <span class="inline-block text-xs font-bold tracking-[0.2em] uppercase text-emerald-600 mb-2">Tim
                     Kami</span>
                 <h2 class="text-2xl md:text-3xl font-bold text-emerald-950 mb-2">Struktur Organisasi</h2>
-                <p class="text-gray-500">Pengurus litbangpemas periode 2024-2028</p>
             </div>
 
             @if ($members->count())

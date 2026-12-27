@@ -12,22 +12,64 @@ class ResearcherList extends Component
 
     public $search = '';
 
-    // Reset halaman pagination saat mencari
-    public function updatingSearch()
+    public $studyProgram = '';
+
+    public $sortBy = 'score_3yr';
+
+    // Reset halaman pagination saat mencari / memfilter
+    public function updatingSearch(): void
     {
+        $this->resetPage();
+    }
+
+    public function updatingStudyProgram(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSortBy(): void
+    {
+        $this->resetPage();
+    }
+
+    public function resetFilters(): void
+    {
+        $this->reset(['search', 'studyProgram']);
+        $this->sortBy = 'score_3yr';
         $this->resetPage();
     }
 
     public function render()
     {
-        // Query data peneliti dengan pencarian dan urutan skor
-        $researchers = SintaResearcher::query()
-            ->when($this->search, function ($query) {
-                $query->where('name', 'like', '%'.$this->search.'%')
-                    ->orWhere('study_program', 'like', '%'.$this->search.'%');
+        $query = SintaResearcher::query()
+            ->when(filled($this->search), function ($q) {
+                $term = '%'.trim($this->search).'%';
+                $q->where(function ($sub) use ($term) {
+                    $sub->where('name', 'like', $term)
+                        ->orWhere('study_program', 'like', $term)
+                        ->orWhere('sinta_id', 'like', $term);
+                });
             })
-            ->orderBy('sinta_score_3yr', 'desc')
-            ->paginate(12); // Tampilkan 12 per halaman
+            ->when(filled($this->studyProgram), function ($q) {
+                $q->where('study_program', $this->studyProgram);
+            });
+
+        match ($this->sortBy) {
+            'score_overall' => $query->orderByDesc('sinta_score_overall')->orderBy('name'),
+            'scopus' => $query->orderByDesc('scopus_hindex')->orderByDesc('sinta_score_3yr'),
+            'gs' => $query->orderByDesc('gs_hindex')->orderByDesc('sinta_score_3yr'),
+            'name_asc' => $query->orderBy('name'),
+            default => $query->orderByDesc('sinta_score_3yr')->orderBy('name'),
+        };
+
+        $researchers = $query->paginate(12);
+
+        $studyPrograms = SintaResearcher::query()
+            ->whereNotNull('study_program')
+            ->where('study_program', '!=', '')
+            ->distinct()
+            ->orderBy('study_program')
+            ->pluck('study_program');
 
         // Hitung statistik untuk hero section
         $totalResearchers = SintaResearcher::count();
@@ -42,6 +84,7 @@ class ResearcherList extends Component
 
         return view('livewire.researcher-list', [
             'researchers' => $researchers,
+            'studyPrograms' => $studyPrograms,
             'totalResearchers' => $totalResearchers,
             'totalScopus' => $totalScopus,
             'totalGS' => $totalGS,

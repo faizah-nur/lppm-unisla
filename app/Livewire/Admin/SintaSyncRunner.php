@@ -18,6 +18,10 @@ class SintaSyncRunner extends Component
 
     public int $currentPage = 1;
 
+    public int $activePage = 0;
+
+    public int $pageTotal = 0;
+
     public int $totalSaved = 0;
 
     public int $totalFailed = 0;
@@ -30,7 +34,7 @@ class SintaSyncRunner extends Component
 
     public function startSync(): void
     {
-        $this->reset(['isCompleted', 'errorMessage', 'pendingAuthors', 'totalSaved', 'totalFailed']);
+        $this->reset(['isCompleted', 'errorMessage', 'pendingAuthors', 'totalSaved', 'totalFailed', 'activePage', 'pageTotal']);
         $this->affiliationId = trim($this->affiliationId) !== '' ? trim($this->affiliationId) : '2093';
         $this->currentPage = 1;
         $this->isRunning = true;
@@ -41,6 +45,7 @@ class SintaSyncRunner extends Component
     {
         $this->isRunning = false;
         $this->pendingAuthors = [];
+        $this->pageTotal = 0;
         $this->statusText = "Sinkronisasi dihentikan. Total berhasil disimpan: {$this->totalSaved}.";
         $this->dispatch('sinta-sync-finished');
     }
@@ -59,6 +64,9 @@ class SintaSyncRunner extends Component
                 $this->isRunning = false;
                 $this->errorMessage = $e->getMessage();
                 $this->statusText = 'Sinkronisasi terhenti karena gagal terhubung ke SINTA.';
+                if ($this->totalSaved > 0) {
+                    $this->dispatch('sinta-sync-finished');
+                }
 
                 return;
             }
@@ -66,14 +74,17 @@ class SintaSyncRunner extends Component
             if (empty($authors)) {
                 $this->isRunning = false;
                 $this->isCompleted = true;
+                $this->pageTotal = 0;
                 $this->statusText = "Sinkronisasi selesai! Total {$this->totalSaved} peneliti berhasil diperbarui.";
                 $this->dispatch('sinta-sync-finished');
 
                 return;
             }
 
+            $this->activePage = $this->currentPage;
+            $this->pageTotal = count($authors);
             $this->pendingAuthors = $authors;
-            $this->statusText = "Halaman {$this->currentPage}: ditemukan ".count($authors).' peneliti, mulai memproses...';
+            $this->statusText = "Halaman {$this->activePage}: ditemukan {$this->pageTotal} peneliti, mulai memproses...";
             $this->currentPage++;
 
             return;
@@ -91,8 +102,14 @@ class SintaSyncRunner extends Component
         }
 
         $remaining = count($this->pendingAuthors);
+        $done = max(0, $this->pageTotal - $remaining);
         $lastName = end($chunk)['name'] ?? '-';
-        $this->statusText = 'Memproses halaman '.($this->currentPage - 1)." — terakhir: {$lastName} (sisa halaman ini: {$remaining})";
+
+        if ($remaining > 0) {
+            $this->statusText = "Memproses halaman {$this->activePage} ({$done}/{$this->pageTotal}) — terakhir: {$lastName}";
+        } else {
+            $this->statusText = "Halaman {$this->activePage} selesai ({$this->pageTotal}/{$this->pageTotal}) — lanjut ke halaman {$this->currentPage}...";
+        }
     }
 
     public function render()

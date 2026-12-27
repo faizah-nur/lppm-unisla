@@ -118,4 +118,45 @@
         display: none !important;
         content: none !important;
     }
+
+    /* 7. RESPONSIVE PAGE & TABLE HEADER ACTIONS */
+    .fi-header {
+        flex-wrap: wrap !important;
+        gap: 1rem !important;
+    }
+
+    .fi-header > div:not(:first-child) {
+        flex-wrap: wrap !important;
+        flex-shrink: 1 !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        gap: 0.625rem !important;
+    }
+
+    .fi-header > div:not(:first-child) .fi-ac {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+        gap: 0.625rem !important;
+    }
+
+    @media (max-width: 639px) {
+        .fi-header > div:not(:first-child),
+        .fi-header > div:not(:first-child) .fi-ac {
+            justify-content: flex-start !important;
+            width: 100%;
+        }
+
+        .fi-header > div:not(:first-child) .fi-btn {
+            max-width: 100%;
+        }
+    }
+
+    .fi-ta-header {
+        flex-wrap: wrap !important;
+    }
+
+    .fi-ta-header .fi-ta-actions {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+    }
 </style>

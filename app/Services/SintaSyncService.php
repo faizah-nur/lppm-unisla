@@ -7,6 +7,11 @@ use App\Models\SintaResearcher;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Alignment;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\Encoders\JpegEncoder;
+use Intervention\Image\Encoders\WebpEncoder;
+use Intervention\Image\ImageManager;
 
 /**
  * Synchronous and chunk-friendly SINTA researcher synchronization service (no queue worker required).
@@ -14,6 +19,12 @@ use Illuminate\Support\Facades\Storage;
 class SintaSyncService
 {
     private const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
+    private const AVATAR_SIZE = 200;
+
+    private const AVATAR_QUALITY = 72;
+
+    private const MAX_RAW_FALLBACK_BYTES = 512000;
 
     /**
      * Ambil daftar peneliti dari 1 halaman afiliasi SINTA.
@@ -202,29 +213,23 @@ class SintaSyncService
     protected function resolveProfileImage(\DOMXPath $xpath, string $sintaId, string $name): ?string
     {
         $imageUrl = null;
-        $imageNode = $xpath->query("//div[contains(@class, 'profile-picture')]//img | //div[contains(@class, 'img-profile')]//img")->item(0);
+        $imageNode = $xpath->query(
+            "//img[contains(@class, 'img-thumbnail') and @alt='avatar']"
+            ." | //img[contains(@class, 'round-corner') and contains(@src, 'scholar.googleusercontent.com')]"
+            ." | //div[contains(@class, 'profile-picture')]//img"
+            ." | //div[contains(@class, 'img-profile')]//img"
+            ." | //img[@alt='avatar']"
+        )->item(0);
 
         if ($imageNode) {
-            $rawImageUrl = $imageNode->getAttribute('src');
+            $rawImageUrl = trim($imageNode->getAttribute('src'));
 
             if ($rawImageUrl && str_starts_with($rawImageUrl, '/')) {
                 $rawImageUrl = 'https://sinta.kemdiktisaintek.go.id'.$rawImageUrl;
             }
 
-            if ($rawImageUrl) {
-                try {
-                    $imgResponse = Http::withHeaders([
-                        'User-Agent' => self::USER_AGENT,
-                    ])->timeout(15)->get($rawImageUrl);
-
-                    if ($imgResponse->successful() && $imgResponse->body()) {
-                        $filename = "researchers/{$sintaId}.jpg";
-                        Storage::disk('public')->put($filename, $imgResponse->body());
-                        $imageUrl = $filename;
-                    }
-                } catch (\Throwable $e) {
-                    Log::warning("Error saat mengunduh foto ID {$sintaId}: ".$e->getMessage());
-                }
+            if ($rawImageUrl && ! $this->isPlaceholderAvatarUrl($rawImageUrl)) {
+                $imageUrl = $this->downloadAndCompressAvatar($rawImageUrl, $sintaId);
             }
         }
 
@@ -234,5 +239,80 @@ class SintaSyncService
         }
 
         return $imageUrl;
+    }
+
+    protected function isPlaceholderAvatarUrl(string $url): bool
+    {
+        $lower = strtolower($url);
+
+        return str_contains($lower, 'author-small.png')
+            || str_contains($lower, 'default-avatar')
+            || str_contains($lower, 'no-image');
+    }
+
+    protected function downloadAndCompressAvatar(string $rawImageUrl, string $sintaId): ?string
+    {
+        try {
+            $imgResponse = Http::withHeaders([
+                'User-Agent' => self::USER_AGENT,
+                'Referer' => 'https://sinta.kemdiktisaintek.go.id/',
+            ])->timeout(15)->get($rawImageUrl);
+
+            $contentType = strtolower((string) $imgResponse->header('Content-Type'));
+            $rawBytes = $imgResponse->body();
+
+            if (! $imgResponse->successful() || $rawBytes === '' || ! str_starts_with($contentType, 'image/')) {
+                return null;
+            }
+
+            $disk = Storage::disk('public');
+            $safeId = preg_replace('/[^a-zA-Z0-9_-]/', '', $sintaId) ?: $sintaId;
+
+            if (extension_loaded('gd')) {
+                try {
+                    $manager = new ImageManager(new Driver);
+                    $image = $manager->decode($rawBytes);
+                    $image->coverDown(self::AVATAR_SIZE, self::AVATAR_SIZE, Alignment::CENTER);
+
+                    if (function_exists('imagewebp')) {
+                        $encoded = $image->encode(new WebpEncoder(quality: self::AVATAR_QUALITY, strip: true));
+                        $filename = "researchers/{$safeId}.webp";
+                        $altFilename = "researchers/{$safeId}.jpg";
+                    } else {
+                        $encoded = $image->encode(new JpegEncoder(quality: self::AVATAR_QUALITY, strip: true));
+                        $filename = "researchers/{$safeId}.jpg";
+                        $altFilename = "researchers/{$safeId}.webp";
+                    }
+
+                    $disk->put($filename, (string) $encoded);
+                    if ($disk->exists($altFilename)) {
+                        $disk->delete($altFilename);
+                    }
+
+                    return $filename;
+                } catch (\Throwable $e) {
+                    Log::warning("Gagal mengompres foto SINTA ID {$sintaId}: ".$e->getMessage());
+                }
+            }
+
+            // Fallback aman jika ekstensi GD tidak tersedia (batasi ukuran file mentah)
+            if (strlen($rawBytes) <= self::MAX_RAW_FALLBACK_BYTES) {
+                $ext = match (true) {
+                    str_contains($contentType, 'webp') => 'webp',
+                    str_contains($contentType, 'png') => 'png',
+                    default => 'jpg',
+                };
+                $filename = "researchers/{$safeId}.{$ext}";
+                $disk->put($filename, $rawBytes);
+
+                return $filename;
+            }
+
+            return null;
+        } catch (\Throwable $e) {
+            Log::warning("Error saat mengunduh foto ID {$sintaId}: ".$e->getMessage());
+
+            return null;
+        }
     }
 }
