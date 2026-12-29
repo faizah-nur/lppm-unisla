@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\KknNewsResource\Pages;
 use App\Models\KknNews;
+use App\Services\ImageOptimizerService;
 use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -65,6 +66,7 @@ class KknNewsResource extends Resource
                             ->maxSize(2048) // 2MB
                             ->disk('public')
                             ->directory('kkn-news-images')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('kkn-news-images'))
                             ->reorderable()
                             ->panelLayout('grid')
                             ->helperText('Gambar pertama otomatis menjadi cover.'),

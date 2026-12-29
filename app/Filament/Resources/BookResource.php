@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\BookResource\Pages;
 use App\Models\Book;
+use App\Services\ImageOptimizerService;
 use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -95,6 +96,7 @@ class BookResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('book-covers')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('book-covers'))
                             ->imageEditor()
                             ->maxSize(5120)
                             ->columnSpanFull()

@@ -160,6 +160,7 @@
                                 @else
                                     <!-- Thumbnail Gambar -->
                                     <img src="{{ Storage::url($media['url']) }}" alt="Thumbnail {{ $index + 1 }}"
+                                        loading="lazy" decoding="async"
                                         class="w-full h-full object-cover">
                                 @endif
                             </button>
@@ -311,6 +312,7 @@
 
                                 @if ($item->first_image)
                                     <img src="{{ Storage::url($item->first_image) }}" alt="{{ $item->title }}"
+                                        loading="lazy" decoding="async"
                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
 
                                     @if ($item->youtube_url)
@@ -325,6 +327,7 @@
                                 @elseif ($ytId)
                                     <img src="https://img.youtube.com/vi/{{ $ytId }}/hqdefault.jpg"
                                         alt="{{ $item->title }}"
+                                        loading="lazy" decoding="async"
                                         class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                                     <div
                                         class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">

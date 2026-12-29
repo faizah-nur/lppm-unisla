@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\JournalResource\Pages;
 use App\Models\Journal;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -47,6 +48,7 @@ class JournalResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('journal-covers')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('journal-covers'))
                             ->imageResizeMode('cover')
                             ->imageCropAspectRatio('3:4') // Rasio cover buku/jurnal
                             ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : '')

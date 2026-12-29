@@ -53,6 +53,7 @@
                         <div class="w-full overflow-hidden relative border-b border-gray-100 bg-gray-50">
                             @if ($journal->cover_image)
                                 <img src="{{ Storage::url($journal->cover_image) }}" alt="Cover {{ $journal->title }}"
+                                    loading="lazy" decoding="async"
                                     class="w-full h-auto block transition-transform duration-500 group-hover:scale-105">
                             @else
                                 <div class="w-full aspect-[3/4] flex flex-col items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100/70 text-emerald-700 p-6 text-center">

@@ -84,6 +84,7 @@
                                     @endphp
                                     @if ($cover)
                                         <img src="{{ Storage::url($cover) }}" alt="{{ $flow->title }}"
+                                            loading="lazy" decoding="async"
                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                                     @endif
                                 @else

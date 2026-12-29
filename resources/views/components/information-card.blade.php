@@ -23,6 +23,7 @@
         @if ($youtubeId)
             <img src="https://img.youtube.com/vi/{{ $youtubeId }}/hqdefault.jpg"
                 alt="{{ $info->title }}"
+                loading="lazy" decoding="async"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
             <!-- Ikon Play -->
             <div
@@ -35,6 +36,7 @@
             </div>
         @elseif ($coverImage)
             <img src="{{ Storage::url($coverImage) }}" alt="{{ $info->title }}"
+                loading="lazy" decoding="async"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
         @else
             <div class="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400">

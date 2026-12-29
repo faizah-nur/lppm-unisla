@@ -361,6 +361,7 @@
                             class="block aspect-[4/3] bg-gray-100 overflow-hidden relative">
                             @if ($product->cover_image)
                                 <img src="{{ Storage::url($product->cover_image) }}" alt="{{ $product->name }}"
+                                    loading="lazy" decoding="async"
                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                             @else
                                 <div class="w-full h-full flex items-center justify-center bg-emerald-50 text-emerald-300">
@@ -432,6 +433,7 @@
                             class="p-4 rounded-2xl bg-gray-50/80 hover:bg-emerald-50/70 border border-gray-100 hover:border-emerald-200 transition-all flex flex-col items-center justify-center text-center group">
                             @if ($partner->logo_path)
                                 <img src="{{ Storage::url($partner->logo_path) }}" alt="{{ $partner->name }}"
+                                    loading="lazy" decoding="async"
                                     class="h-12 w-auto object-contain mb-3 transition-transform duration-300 group-hover:scale-105">
                             @else
                                 <div

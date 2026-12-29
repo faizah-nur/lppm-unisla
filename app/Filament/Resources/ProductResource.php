@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
+use App\Services\ImageOptimizerService;
 use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -72,6 +73,7 @@ class ProductResource extends Resource
                             ->maxSize(5120) // 5MB
                             ->disk('public')
                             ->directory('product-images')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('product-images'))
                             ->imageEditor()
                             ->imageEditorAspectRatios([
                                 '4:3',

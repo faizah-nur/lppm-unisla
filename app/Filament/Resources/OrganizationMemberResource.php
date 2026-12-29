@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\OrganizationMemberResource\Pages;
 use App\Models\OrganizationMember;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -50,6 +51,7 @@ class OrganizationMemberResource extends Resource
                     ->image()
                     ->disk('public')
                     ->directory('organization-members')
+                    ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('organization-members'))
                     ->maxSize(5120)
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                     ->helperText('Opsional. Jika kosong, akan memakai foto default.')

@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\HeroSliderResource\Pages;
 use App\Models\HeroSlider;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -69,6 +70,7 @@ class HeroSliderResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('hero-sliders')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('hero-sliders'))
                             ->maxSize(5120) // 5MB
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->helperText('Disarankan landscape (16:9), minimal 1200px lebar. Maks 5MB.')

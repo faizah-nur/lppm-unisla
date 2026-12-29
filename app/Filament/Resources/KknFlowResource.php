@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\KknFlowResource\Pages;
 use App\Models\KknFlow;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -117,6 +118,7 @@ class KknFlowResource extends Resource
                             ->maxFiles(5)
                             ->disk('public')
                             ->directory('kkn-flow-images')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('kkn-flow-images'))
                             ->reorderable()
                             ->columnSpanFull(),
 

@@ -88,6 +88,7 @@
                         <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
                             @if ($product->cover_image)
                                 <img src="{{ Storage::url($product->cover_image) }}" alt="{{ $product->name }}"
+                                    loading="lazy" decoding="async"
                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
                             @else
                                 <div class="flex items-center justify-center h-full text-gray-400">

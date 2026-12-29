@@ -42,17 +42,17 @@ class EventFormSchema
     {
         return [
             'form_title' => 'Formulir Pendaftaran Peserta',
-            'form_subtitle' => 'Isi data dengan benar untuk mengikuti kegiatan ini.',
+            'form_subtitle' => 'Silakan lengkapi data dengan benar untuk mengikuti kegiatan ini.',
             'form_notice' => '',
-            'enable_lecturer_lookup' => true,
-            'strict_lecturer_lookup' => true,
+            'enable_lecturer_lookup' => false,
+            'strict_lecturer_lookup' => false,
             'limit_one_registration' => true,
             'standard_section_title' => 'Identitas peserta',
             'standard_fields' => [
                 'nip_nidn' => [
                     'enabled' => true,
-                    'required' => true,
-                    'label' => 'NIDN / ID Dosen UNISLA',
+                    'required' => false,
+                    'label' => 'NIDN / NIP / ID (Opsional)',
                     'placeholder' => 'Masukkan NIDN atau ID resmi',
                     'helper_text' => 'Dosen tanpa NIDN dapat menggunakan ID internal atau NIP.',
                 ],
@@ -64,14 +64,14 @@ class EventFormSchema
                     'helper_text' => 'Pastikan ejaan nama benar untuk keperluan administrasi & sertifikat.',
                 ],
                 'faculty' => [
-                    'enabled' => false,
+                    'enabled' => true,
                     'required' => false,
                     'label' => 'Fakultas / Unit',
                     'placeholder' => 'Nama fakultas atau unit asal',
                     'helper_text' => '',
                 ],
                 'study_program' => [
-                    'enabled' => false,
+                    'enabled' => true,
                     'required' => false,
                     'label' => 'Program studi',
                     'placeholder' => 'Nama program studi',
@@ -85,7 +85,7 @@ class EventFormSchema
                     'helper_text' => 'Sertifikat / konfirmasi kegiatan dikirimkan ke alamat email ini.',
                 ],
                 'whatsapp' => [
-                    'enabled' => false,
+                    'enabled' => true,
                     'required' => false,
                     'label' => 'Nomor WhatsApp',
                     'placeholder' => '08xxxxxxxxxx',

@@ -103,6 +103,7 @@
                         <div class="aspect-[2/3] bg-gray-100 relative overflow-hidden">
                             @if ($book->cover_image)
                                 <img src="{{ Storage::url($book->cover_image) }}" alt="{{ $book->title }}"
+                                    loading="lazy" decoding="async"
                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             @else
                                 <div class="flex flex-col items-center justify-center h-full p-4 text-center bg-gradient-to-br from-emerald-50 to-gray-100 text-emerald-900">

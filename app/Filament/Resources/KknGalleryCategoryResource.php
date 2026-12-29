@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\KknGalleryCategoryResource\Pages;
 use App\Models\KknGalleryCategory;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -45,6 +46,7 @@ class KknGalleryCategoryResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('kkn-gallery-categories')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('kkn-gallery-categories'))
                             ->imageResizeMode('contain')
                             ->imageResizeTargetWidth('800')
                             ->imageResizeTargetHeight('800')

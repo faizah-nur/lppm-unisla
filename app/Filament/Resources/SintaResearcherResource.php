@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\SintaResearcherResource\Pages;
 use App\Models\SintaResearcher;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -75,6 +76,7 @@ class SintaResearcherResource extends Resource
                             ->avatar()
                             ->disk('public')
                             ->directory('researchers')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('researchers'))
                             ->maxSize(2048)
                             ->helperText('Format JPG/PNG/WebP, maks. 2MB. Akan menggantikan foto profil saat disimpan.'),
                     ])

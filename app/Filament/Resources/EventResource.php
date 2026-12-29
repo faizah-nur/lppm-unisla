@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\EventResource\Pages;
 use App\Models\Event;
+use App\Services\ImageOptimizerService;
 use App\Support\EventFormSchema;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -50,8 +51,8 @@ class EventResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('event-posters')
-                            ->imageResizeMode('cover')
-                            ->imageCropAspectRatio('16:9')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('event-posters'))
+                            ->helperText('Gambar disimpan utuh sesuai ukuran aslinya (tidak dicrop) dan otomatis dikompres.')
                             ->required(),
 
                         Forms\Components\TextInput::make('location')
@@ -100,6 +101,7 @@ class EventResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('certificate-templates')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('certificate-templates'))
                             ->helperText('Disarankan menggunakan gambar landscape resolusi tinggi.')
                             ->live() // Agar preview langsung update saat gambar diunggah
                             ->columnSpanFull(),
@@ -234,7 +236,7 @@ class EventResource extends Resource
                         ->label('Label Tampil')
                         ->default($fieldDefaults['label'])
                         ->formatStateUsing(fn ($state) => $state ?? $fieldDefaults['label'])
-                        ->required(),
+                        ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : $fieldDefaults['label']),
 
                     Forms\Components\TextInput::make("form_settings.standard_fields.{$fieldKey}.placeholder")
                         ->label('Placeholder')
@@ -252,8 +254,9 @@ class EventResource extends Resource
         }
 
         return Forms\Components\Section::make('Konfigurasi Formulir Pendaftaran Peserta')
-            ->description('Atur tampilan, validasi dosen SIAKAD, field identitas standar, serta bagian & input kustom sesuai kebutuhan masing-masing event.')
+            ->description('Opsional — secara default event menggunakan formulir sederhana (tanpa wajib validasi SIAKAD & tanpa bagian tambahan). Buka bagian ini hanya jika ingin kustomisasi atau memuat template.')
             ->collapsible()
+            ->collapsed()
             ->headerActions([
                 Forms\Components\Actions\Action::make('apply_bima_preset')
                     ->label('Muat Template Klinik Proposal BIMA')
@@ -273,20 +276,20 @@ class EventResource extends Resource
                             ->success()
                             ->send();
                     }),
-                Forms\Components\Actions\Action::make('apply_general_preset')
-                    ->label('Muat Template Umum / Seminar')
-                    ->icon('heroicon-o-sparkles')
+                Forms\Components\Actions\Action::make('reset_simple_form')
+                    ->label('Reset ke Form Sederhana')
+                    ->icon('heroicon-o-arrow-uturn-left')
                     ->color('gray')
                     ->requiresConfirmation()
-                    ->modalHeading('Terapkan Template Seminar / Umum?')
-                    ->modalDescription('Formulir akan diatur tanpa pemeriksaan wajib SIAKAD dan tanpa unggahan proposal.')
+                    ->modalHeading('Reset ke Formulir Sederhana?')
+                    ->modalDescription('Semua bagian kustom akan dikosongkan dan formulir dikembalikan ke pengaturan sederhana (tanpa wajib validasi SIAKAD).')
                     ->action(function (Forms\Set $set) {
-                        $preset = EventFormSchema::presetGeneralParticipant();
-                        $set('form_settings', $preset['form_settings']);
-                        $set('form_sections', $preset['form_sections']);
+                        $set('form_settings', EventFormSchema::defaultFormSettings());
+                        $set('form_sections', []);
 
                         Notification::make()
-                            ->title('Template Umum Dimuat')
+                            ->title('Direset ke Formulir Sederhana')
+                            ->body('Bagian kustom telah dikosongkan. Silakan simpan perubahan.')
                             ->success()
                             ->send();
                     }),
@@ -301,13 +304,13 @@ class EventResource extends Resource
                                     ->label('Judul Formulir')
                                     ->default($defaults['form_title'])
                                     ->formatStateUsing(fn ($state) => $state ?? $defaults['form_title'])
-                                    ->required(),
+                                    ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : $defaults['form_title']),
 
                                 Forms\Components\TextInput::make('form_settings.submit_button_text')
                                     ->label('Teks Tombol Kirim')
                                     ->default($defaults['submit_button_text'])
                                     ->formatStateUsing(fn ($state) => $state ?? $defaults['submit_button_text'])
-                                    ->required(),
+                                    ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : $defaults['submit_button_text']),
 
                                 Forms\Components\Textarea::make('form_settings.form_subtitle')
                                     ->label('Subjudul / Deskripsi Singkat Formulir')
@@ -367,7 +370,7 @@ class EventResource extends Resource
                                     ->label('Judul Bagian 1')
                                     ->default($defaults['standard_section_title'])
                                     ->formatStateUsing(fn ($state) => $state ?? $defaults['standard_section_title'])
-                                    ->required(),
+                                    ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : $defaults['standard_section_title']),
                                 ...$standardFieldComponents,
                             ]),
 
@@ -496,11 +499,17 @@ class EventResource extends Resource
                 Tables\Columns\ImageColumn::make('poster_path')
                     ->label('Brosur')
                     ->disk('public')
+                    ->checkFileExistence(false)
+                    ->extraImgAttributes([
+                        'loading' => 'lazy',
+                        'decoding' => 'async',
+                    ])
                     ->square(),
                 Tables\Columns\TextColumn::make('title')
                     ->label('Judul Event')
                     ->searchable()
-                    ->limit(40),
+                    ->limit(40)
+                    ->tooltip(fn (Event $record) => $record->title),
                 Tables\Columns\TextColumn::make('registration_end')
                     ->label('Tutup Pendaftaran')
                     ->dateTime('d M Y H:i')
@@ -516,6 +525,15 @@ class EventResource extends Resource
                 //
             ])
             ->actions([
+                Tables\Actions\Action::make('preview_brosur')
+                    ->label('Preview')
+                    ->icon('heroicon-o-eye')
+                    ->color('info')
+                    ->modalHeading('Preview Brosur & Detail Event')
+                    ->modalWidth('4xl')
+                    ->modalContent(fn (Event $record) => view('filament.modals.event-brochure-preview', ['event' => $record]))
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup'),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])

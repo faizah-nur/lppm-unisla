@@ -92,6 +92,7 @@
                             @if ($coverPath)
                                 <div class="relative w-full h-full flex items-center justify-center px-4">
                                     <img src="{{ Storage::url($coverPath) }}" alt="{{ $category->name }}"
+                                        loading="lazy" decoding="async"
                                         class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs">
                                 </div>
                             @else

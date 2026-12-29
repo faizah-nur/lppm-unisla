@@ -133,6 +133,7 @@
                         <!-- Gambar -->
                         <div class="relative aspect-[16/11] w-full bg-gray-100 overflow-hidden">
                             <img src="{{ Storage::url($item->image_path) }}" alt="{{ $item->title }}"
+                                loading="lazy" decoding="async"
                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
 
                             <div

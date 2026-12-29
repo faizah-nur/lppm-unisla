@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\InformationResource\Pages;
 use App\Models\Information;
+use App\Services\ImageOptimizerService;
 use App\Support\CategoryOptionManager;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -71,6 +72,7 @@ class InformationResource extends Resource
                             ->image()
                             ->disk('public')
                             ->directory('informations')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('informations'))
                             ->multiple()
                             ->maxFiles(3)
                             ->maxSize(5120)

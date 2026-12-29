@@ -83,7 +83,7 @@
                     </div>
 
                     <div class="space-y-5">
-                        {{-- Field NIDN / NIP + Tombol Periksa Dosen --}}
+                        {{-- Field NIDN / NIP (pemeriksaan SIAKAD otomatis saat mengetik jika diaktifkan) --}}
                         @if (!empty($standard['nip_nidn']['enabled']))
                             <div>
                                 <label class="block text-sm font-semibold text-emerald-950 mb-1.5">
@@ -93,45 +93,65 @@
                                     @endif
                                 </label>
 
-                                <div class="flex flex-col sm:flex-row gap-2.5">
-                                    <input
-                                        type="text"
-                                        wire:model.lazy="nip_nidn"
-                                        @disabled($isFormDisabled)
-                                        placeholder="{{ $standard['nip_nidn']['placeholder'] ?? 'Masukkan NIDN atau ID resmi' }}"
-                                        class="flex-1 border border-slate-300 rounded-xl shadow-xs text-sm py-2.5 px-3.5 focus:border-emerald-600 focus:ring-emerald-600 disabled:bg-slate-100 disabled:text-slate-500"
-                                    >
-
+                                <div class="relative">
                                     @if ($lookupEnabled)
-                                        <button
-                                            type="button"
-                                            wire:click="checkNidn"
-                                            wire:loading.attr="disabled"
+                                        <input
+                                            type="text"
+                                            wire:model.live.debounce.500ms="nip_nidn"
                                             @disabled($isFormDisabled)
-                                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-900 hover:bg-emerald-950 text-white font-semibold text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                                            placeholder="{{ $standard['nip_nidn']['placeholder'] ?? 'Masukkan NIDN atau ID resmi' }}"
+                                            class="w-full border border-slate-300 rounded-xl shadow-xs text-sm py-2.5 pl-3.5 pr-10 focus:border-emerald-600 focus:ring-emerald-600 disabled:bg-slate-100 disabled:text-slate-500"
                                         >
-                                            <svg wire:loading wire:target="checkNidn" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+                                        <div
+                                            wire:loading
+                                            wire:target="nip_nidn"
+                                            class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none"
+                                        >
+                                            <svg class="animate-spin h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24">
                                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
                                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                                             </svg>
-                                            <span wire:loading.remove wire:target="checkNidn">Periksa Dosen</span>
-                                            <span wire:loading wire:target="checkNidn">Memeriksa...</span>
-                                        </button>
+                                        </div>
+                                        @if ($isNidnValid === true)
+                                            <div
+                                                wire:loading.remove
+                                                wire:target="nip_nidn"
+                                                class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-emerald-600"
+                                            >
+                                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                                </svg>
+                                            </div>
+                                        @endif
+                                    @else
+                                        <input
+                                            type="text"
+                                            wire:model="nip_nidn"
+                                            @disabled($isFormDisabled)
+                                            placeholder="{{ $standard['nip_nidn']['placeholder'] ?? 'Masukkan NIDN atau ID resmi' }}"
+                                            class="w-full border border-slate-300 rounded-xl shadow-xs text-sm py-2.5 px-3.5 focus:border-emerald-600 focus:ring-emerald-600 disabled:bg-slate-100 disabled:text-slate-500"
+                                        >
                                     @endif
                                 </div>
+
+                                @if ($lookupEnabled)
+                                    <p wire:loading wire:target="nip_nidn" class="text-xs text-emerald-700 font-medium mt-1.5">
+                                        Memeriksa data dosen di SIAKAD...
+                                    </p>
+                                @endif
 
                                 @if (!empty($standard['nip_nidn']['helper_text']))
                                     <p class="text-xs text-slate-500 mt-1.5">{{ $standard['nip_nidn']['helper_text'] }}</p>
                                 @endif
 
                                 @if ($nidnMessage !== '')
-                                    <p class="text-xs mt-1.5 font-medium {{ $isNidnValid === true ? 'text-emerald-700' : 'text-red-600' }}">
+                                    <p wire:loading.remove wire:target="nip_nidn" class="text-xs mt-1.5 font-medium {{ $isNidnValid === true ? 'text-emerald-700' : 'text-red-600' }}">
                                         {{ $nidnMessage }}
                                     </p>
                                 @endif
 
                                 @error('nip_nidn')
-                                    <span class="text-red-600 text-xs mt-1 block">{{ $message }}</span>
+                                    <span wire:loading.remove wire:target="nip_nidn" class="text-red-600 text-xs mt-1 block">{{ $message }}</span>
                                 @enderror
                             </div>
                         @endif

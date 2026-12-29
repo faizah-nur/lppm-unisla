@@ -89,13 +89,34 @@ class EventRegister extends Component
 
     public function updatedNipNidn(): void
     {
-        if (! empty($this->settings['enable_lecturer_lookup'])) {
-            $this->isNidnValid = null;
-            $this->nidnMessage = '';
-            $this->verified_nidn = '';
-            $this->nameLockedByLookup = false;
-            $this->facultyLockedByLookup = false;
-            $this->studyProgramLockedByLookup = false;
+        $standard = $this->settings['standard_fields'] ?? [];
+        $lookupEnabled = ! empty($standard['nip_nidn']['enabled']) && ! empty($this->settings['enable_lecturer_lookup']);
+
+        if (! $lookupEnabled) {
+            return;
+        }
+
+        $this->resetErrorBag('nip_nidn');
+        $this->isNidnValid = null;
+        $this->nidnMessage = '';
+        $this->verified_nidn = '';
+
+        if ($this->nameLockedByLookup) {
+            $this->full_name = '';
+        }
+        if ($this->facultyLockedByLookup) {
+            $this->faculty = '';
+        }
+        if ($this->studyProgramLockedByLookup) {
+            $this->study_program = '';
+        }
+
+        $this->nameLockedByLookup = false;
+        $this->facultyLockedByLookup = false;
+        $this->studyProgramLockedByLookup = false;
+
+        if (trim($this->nip_nidn) !== '') {
+            $this->checkNidn(app(SiakadService::class));
         }
     }
 
@@ -266,8 +287,10 @@ class EventRegister extends Component
             'custom_answers' => ! empty($customAnswers) ? $customAnswers : null,
         ]);
 
-        session()->flash('message', 'Pendaftaran berhasil! Data Anda telah tersimpan.');
+        session()->flash('event_success', 'Pendaftaran berhasil untuk event "'.$this->event->title.'"! Data Anda telah tersimpan.');
         $this->resetFormState();
+
+        $this->redirect(url('/#event'));
     }
 
     protected function buildValidationRules(): array

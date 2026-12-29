@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\KknGalleryResource\Pages;
 use App\Models\KknGallery;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -51,6 +52,7 @@ class KknGalleryResource extends Resource
                             ->maxSize(5120)
                             ->disk('public')
                             ->directory('kkn-galleries')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('kkn-galleries'))
                             ->reorderable()
                             ->panelLayout('grid')
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
@@ -98,6 +100,7 @@ class KknGalleryResource extends Resource
                             ->maxSize(5120)
                             ->disk('public')
                             ->directory('kkn-galleries')
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('kkn-galleries'))
                             ->imageEditor()
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->required()
@@ -139,6 +142,7 @@ class KknGalleryResource extends Resource
                     ->image()
                     ->disk('public')
                     ->directory('kkn-gallery-categories')
+                    ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('kkn-gallery-categories'))
                     ->imageResizeMode('contain')
                     ->imageResizeTargetWidth('800')
                     ->imageResizeTargetHeight('800')

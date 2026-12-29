@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\PartnerResource\Pages;
 use App\Models\Partner;
+use App\Services\ImageOptimizerService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -38,7 +39,9 @@ class PartnerResource extends Resource
                         Forms\Components\FileUpload::make('logo_path')
                             ->label('Logo Mitra')
                             ->image()
+                            ->disk('public')
                             ->directory('partner-logos') // Tersimpan di storage/app/public/partner-logos
+                            ->saveUploadedFileUsing(ImageOptimizerService::filamentSaver('partner-logos'))
                             ->imageResizeMode('contain')   // Diskalakan tanpa memotong
                             ->imageResizeTargetWidth('800')
                             ->imageResizeTargetHeight('800')

@@ -258,6 +258,7 @@
                                 <div class="relative w-full h-full flex items-center justify-center px-8">
                                     <img src="{{ Storage::url($doc->partner->logo_path) }}"
                                         alt="Logo {{ $doc->partner->name }}"
+                                        loading="lazy" decoding="async"
                                         class="max-w-full max-h-full w-auto h-auto object-contain group-hover:scale-105 transition-transform duration-300 drop-shadow-xs">
                                 </div>
                             @else
