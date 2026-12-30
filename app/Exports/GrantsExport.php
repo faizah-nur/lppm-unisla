@@ -6,11 +6,22 @@ use App\Models\Grant;
 
 class GrantsExport extends BaseStyledExport
 {
-    public function __construct(protected string $kategoriKegiatan = 'Penelitian') {}
+    public function __construct(
+        protected string $kategoriKegiatan = 'Penelitian',
+        protected ?string $kategoriSumber = null,
+    ) {}
 
     public function title(): string
     {
-        return 'Rekap Data '.$this->kategoriKegiatan;
+        $base = 'Rekap '.$this->kategoriKegiatan;
+
+        if ($this->kategoriSumber && $this->kategoriSumber !== 'all') {
+            $label = Grant::kategoriSumberLabel($this->kategoriSumber);
+
+            return mb_substr($base.' - '.$label, 0, 31);
+        }
+
+        return mb_substr($base, 0, 31);
     }
 
     public function query()
@@ -18,6 +29,10 @@ class GrantsExport extends BaseStyledExport
         return Grant::query()
             ->with(['members' => fn ($q) => $q->orderBy('urutan')])
             ->where('kategori_kegiatan', $this->kategoriKegiatan)
+            ->when(
+                $this->kategoriSumber && $this->kategoriSumber !== 'all',
+                fn ($q) => $q->where('kategori_sumber', $this->kategoriSumber)
+            )
             ->orderByDesc('thn_pelaksanaan_kegiatan')
             ->orderByDesc('id');
     }
@@ -27,7 +42,7 @@ class GrantsExport extends BaseStyledExport
         return [
             'No',
             'Kategori Kegiatan',
-            'Kategori Sumber',
+            'Kategori Sumber Dana',
             'Judul',
             'Nama Ketua',
             'NIDN Ketua',
@@ -63,7 +78,7 @@ class GrantsExport extends BaseStyledExport
         return [
             $this->nextRowNumber(),
             $row->kategori_kegiatan ?? '-',
-            $row->kategori_sumber ?? '-',
+            Grant::kategoriSumberLabel($row->kategori_sumber),
             $row->judul ?? '-',
             $row->nama_ketua ?? '-',
             $row->nidn_ketua ?: '-',

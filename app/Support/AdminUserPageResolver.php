@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Filament\Pages\ImportCommunityService;
 use App\Filament\Pages\ImportResearch;
 use App\Filament\Resources\BookResource;
+use App\Filament\Resources\CommunityServiceGrantResource;
 use App\Filament\Resources\EventRegistrationResource;
 use App\Filament\Resources\EventResource;
 use App\Filament\Resources\HeroSliderResource;
@@ -20,6 +21,7 @@ use App\Filament\Resources\PartnerResource;
 use App\Filament\Resources\PartnershipDocumentResource;
 use App\Filament\Resources\ProductResource;
 use App\Filament\Resources\ProfileResource;
+use App\Filament\Resources\ResearchGrantResource;
 use App\Filament\Resources\ServiceResource;
 use App\Filament\Resources\SintaResearcherResource;
 use Illuminate\Database\Eloquent\Model;
@@ -180,6 +182,14 @@ class AdminUserPageResolver
                 'directory' => fn (): string => route('penelitian.internal'),
             ],
             ImportCommunityService::class => [
+                'label' => 'Halaman Pengabdian',
+                'directory' => fn (): string => route('pengabdian.internal'),
+            ],
+            ResearchGrantResource::class => [
+                'label' => 'Halaman Penelitian',
+                'directory' => fn (): string => route('penelitian.internal'),
+            ],
+            CommunityServiceGrantResource::class => [
                 'label' => 'Halaman Pengabdian',
                 'directory' => fn (): string => route('pengabdian.internal'),
             ],
