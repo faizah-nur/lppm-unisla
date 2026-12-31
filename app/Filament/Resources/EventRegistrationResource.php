@@ -102,6 +102,11 @@ class EventRegistrationResource extends Resource
             ]);
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with('event');
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -110,7 +115,9 @@ class EventRegistrationResource extends Resource
                     ->label('Nama Event')
                     ->searchable()
                     ->sortable()
-                    ->limit(30),
+                    ->limit(30)
+                    ->tooltip(fn (EventRegistration $record): ?string => $record->event?->title)
+                    ->visible(fn ($livewire): bool => ($livewire->activeTab ?? 'all') === 'all'),
 
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Nama Lengkap')
@@ -145,16 +152,48 @@ class EventRegistrationResource extends Resource
                     ->toggleable(),
 
                 Tables\Columns\TextColumn::make('custom_answers')
-                    ->label('Data Kustom')
-                    ->formatStateUsing(function ($state) {
-                        if (! is_array($state) || empty($state)) {
+                    ->label('Isian Tambahan')
+                    ->getStateUsing(function ($record): string {
+                        $answers = $record->custom_answers;
+                        if (! is_array($answers) || empty($answers)) {
                             return '-';
                         }
 
-                        return count($state).' isian';
+                        $filledCount = collect($answers)
+                            ->filter(fn ($entry) => is_array($entry) && filled($entry['value'] ?? null))
+                            ->count();
+
+                        return $filledCount > 0 ? "{$filledCount} isian" : '-';
                     })
                     ->badge()
-                    ->color(fn ($state) => is_array($state) && count($state) > 0 ? 'info' : 'gray'),
+                    ->alignCenter()
+                    ->color(function ($record): string {
+                        $answers = $record->custom_answers;
+                        if (! is_array($answers) || empty($answers)) {
+                            return 'gray';
+                        }
+
+                        $hasFilled = collect($answers)
+                            ->contains(fn ($entry) => is_array($entry) && filled($entry['value'] ?? null));
+
+                        return $hasFilled ? 'info' : 'gray';
+                    })
+                    ->tooltip(function ($record): ?string {
+                        $answers = $record->custom_answers;
+                        if (! is_array($answers) || empty($answers)) {
+                            return null;
+                        }
+
+                        $labels = collect($answers)
+                            ->filter(fn ($entry) => is_array($entry) && filled($entry['value'] ?? null))
+                            ->pluck('label')
+                            ->filter()
+                            ->values();
+
+                        return $labels->isNotEmpty()
+                            ? 'Klik Detail untuk melihat: '.$labels->implode(', ')
+                            : null;
+                    }),
 
                 Tables\Columns\IconColumn::make('is_certified')
                     ->label('Sertifikat Terkirim')
@@ -167,10 +206,6 @@ class EventRegistrationResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\SelectFilter::make('event_id')
-                    ->label('Filter Event')
-                    ->relationship('event', 'title'),
-
                 Tables\Filters\Filter::make('registration_closed')
                     ->label('Pendaftaran Sudah Berakhir')
                     ->query(fn (Builder $query): Builder => $query->whereHas('event', fn ($q) => $q->where('registration_end', '<', now()))),

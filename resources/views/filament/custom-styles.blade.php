@@ -58,6 +58,9 @@
 
     /* 3. TOPBAR ENHANCEMENTS */
     .fi-topbar {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 29 !important;
         border-bottom: 1px solid rgba(16, 185, 129, 0.12) !important;
         backdrop-filter: blur(8px) !important;
     }

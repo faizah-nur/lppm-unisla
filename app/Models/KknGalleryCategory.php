@@ -13,10 +13,21 @@ class KknGalleryCategory extends Model
     protected $fillable = [
         'name',
         'cover_image',
+        'order',
+    ];
+
+    protected $casts = [
+        'order' => 'integer',
     ];
 
     protected static function booted(): void
     {
+        static::creating(function (KknGalleryCategory $category): void {
+            if ($category->order === null) {
+                $category->order = ((int) static::max('order')) + 1;
+            }
+        });
+
         static::updated(function (KknGalleryCategory $category): void {
             if ($category->wasChanged('name')) {
                 $category->galleries()->update(['category' => $category->name]);

@@ -32,7 +32,7 @@ class KknGalleryCategoryResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make('Informasi Kategori Galeri KKN')
-                    ->description('Isi nama kategori (misalnya: KKN 2026) dan unggah gambar cover yang akan tampil pada card utama Galeri KKN.')
+                    ->description('Isi nama kategori (misalnya: KKN 2026), atur urutan tampil, dan unggah gambar cover yang akan tampil pada card utama Galeri KKN.')
                     ->schema([
                         Forms\Components\TextInput::make('name')
                             ->label('Nama Kategori')
@@ -40,6 +40,20 @@ class KknGalleryCategoryResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->unique(ignoreRecord: true),
+
+                        Forms\Components\TextInput::make('order')
+                            ->label('Urutan Tampil')
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->default(fn (): int => ((int) KknGalleryCategory::max('order')) + 1)
+                            ->required()
+                            ->helperText('Angka lebih kecil tampil lebih dulu di halaman Galeri KKN. Urutan juga bisa diubah langsung dengan drag & drop di tabel.')
+                            ->validationMessages([
+                                'required' => 'Urutan tampil wajib diisi.',
+                                'integer' => 'Urutan harus berupa angka bulat.',
+                                'min' => 'Urutan tidak boleh negatif.',
+                            ]),
 
                         Forms\Components\FileUpload::make('cover_image')
                             ->label('Cover Kategori')
@@ -59,15 +73,26 @@ class KknGalleryCategoryResource extends Resource
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->maxSize(5120)
                             ->required()
+                            ->columnSpanFull()
                             ->helperText('Cover/logo akan ditampilkan utuh tanpa terpotong. Disarankan format PNG transparan (maks. 5MB).'),
-                    ]),
+                    ])
+                    ->columns(2),
             ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
+            ->reorderable('order')
+            ->defaultSort('order', 'asc')
             ->columns([
+                Tables\Columns\TextColumn::make('order')
+                    ->label('Urutan')
+                    ->badge()
+                    ->color('gray')
+                    ->alignCenter()
+                    ->sortable(),
+
                 Tables\Columns\ImageColumn::make('cover_image')
                     ->label('Cover')
                     ->disk('public')
@@ -91,7 +116,6 @@ class KknGalleryCategoryResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
-            ->defaultSort('name', 'desc')
             ->filters([
                 //
             ])

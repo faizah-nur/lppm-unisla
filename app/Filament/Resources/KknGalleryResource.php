@@ -125,7 +125,7 @@ class KknGalleryResource extends Resource
     {
         return Forms\Components\Select::make('kkn_gallery_category_id')
             ->label('Kategori Galeri')
-            ->relationship('galleryCategory', 'name')
+            ->relationship('galleryCategory', 'name', fn ($query) => $query->orderBy('order')->orderBy('id'))
             ->searchable()
             ->preload()
             ->required()
@@ -137,6 +137,14 @@ class KknGalleryResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->unique('kkn_gallery_categories', 'name'),
+                Forms\Components\TextInput::make('order')
+                    ->label('Urutan Tampil')
+                    ->numeric()
+                    ->integer()
+                    ->minValue(0)
+                    ->default(fn (): int => ((int) \App\Models\KknGalleryCategory::max('order')) + 1)
+                    ->required()
+                    ->helperText('Angka lebih kecil tampil lebih dulu.'),
                 Forms\Components\FileUpload::make('cover_image')
                     ->label('Cover Kategori')
                     ->image()

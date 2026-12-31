@@ -2,13 +2,29 @@
 
 namespace App\Exports;
 
+use App\Models\Event;
 use App\Models\EventRegistration;
 use Illuminate\Support\Facades\Storage;
 
 class EventRegistrationsExport extends BaseStyledExport
 {
+    protected ?Event $event = null;
+
+    public function __construct(protected ?int $eventId = null)
+    {
+        if ($this->eventId !== null) {
+            $this->event = Event::find($this->eventId);
+        }
+    }
+
     public function title(): string
     {
+        if ($this->event && filled($this->event->title)) {
+            $clean = preg_replace('/[\\\\\\/\\?\\*\\[\\]:]/', '', (string) $this->event->title) ?: 'Pendaftar Event';
+
+            return mb_substr(trim($clean), 0, 31);
+        }
+
         return 'Rekap Pendaftar Event';
     }
 
@@ -16,6 +32,7 @@ class EventRegistrationsExport extends BaseStyledExport
     {
         return EventRegistration::query()
             ->with('event')
+            ->when($this->eventId !== null, fn ($q) => $q->where('event_id', $this->eventId))
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }
@@ -67,7 +84,7 @@ class EventRegistrationsExport extends BaseStyledExport
             $val = $item['value'] ?? null;
 
             if ($type === 'file') {
-                $display = filled($val) ? url(Storage::url($val)) : '-';
+                $display = filled($val) ? url(Storage::disk('public')->url($val)) : '-';
             } else {
                 $display = filled($val) ? (string) $val : '-';
             }

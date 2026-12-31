@@ -518,13 +518,19 @@ class EventResource extends Resource
                     ->label('Total Pendaftar')
                     ->counts('registrations')
                     ->badge()
-                    ->color('success'),
+                    ->color('success')
+                    ->url(fn (Event $record): string => EventRegistrationResource::getUrl('index', ['activeTab' => 'event_'.$record->id])),
             ])
             ->defaultSort('updated_at', 'desc')
             ->filters([
                 //
             ])
             ->actions([
+                Tables\Actions\Action::make('lihat_pendaftar')
+                    ->label('Pendaftar')
+                    ->icon('heroicon-o-users')
+                    ->color('success')
+                    ->url(fn (Event $record): string => EventRegistrationResource::getUrl('index', ['activeTab' => 'event_'.$record->id])),
                 Tables\Actions\Action::make('preview_brosur')
                     ->label('Preview')
                     ->icon('heroicon-o-eye')

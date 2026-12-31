@@ -132,6 +132,8 @@
 
         .cert-prev-stage {
             position: relative;
+            z-index: 0;
+            isolation: isolate;
             display: block;
             width: 100%;
             overflow: hidden;
@@ -613,7 +615,7 @@
                         left: ((x / containerWidth) * 100) + '%',
                         top: ((y / containerHeight) * 100) + '%',
                         transform: 'translate(-50%, -50%)',
-                        zIndex: 20,
+                        zIndex: 2,
                         cursor: isDragging ? 'grabbing' : 'grab',
                         userSelect: 'none',
                         webkitUserSelect: 'none',

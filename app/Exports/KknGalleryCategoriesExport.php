@@ -15,13 +15,15 @@ class KknGalleryCategoriesExport extends BaseStyledExport
     {
         return KknGalleryCategory::query()
             ->withCount('galleries')
-            ->orderByDesc('name');
+            ->orderBy('order')
+            ->orderBy('id');
     }
 
     public function headings(): array
     {
         return [
             'No',
+            'Urutan Tampil',
             'Nama Kategori',
             'Total Foto Galeri',
             'Tautan Cover Kategori',
@@ -33,6 +35,7 @@ class KknGalleryCategoriesExport extends BaseStyledExport
     {
         return [
             $this->nextRowNumber(),
+            (int) ($row->order ?? 0),
             $row->name ?? '-',
             (int) ($row->galleries_count ?? 0),
             $this->formatFileUrl($row->cover_image),

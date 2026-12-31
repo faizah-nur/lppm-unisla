@@ -26,6 +26,7 @@ class KknGalleryDirectory extends Component
     public function render()
     {
         $allCategories = KknGalleryCategory::query()
+            ->orderBy('order')
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->get(['id', 'name']);
@@ -45,6 +46,7 @@ class KknGalleryDirectory extends Component
                         });
                 });
             })
+            ->orderBy('order')
             ->orderByDesc('updated_at')
             ->orderByDesc('id')
             ->paginate(8);
