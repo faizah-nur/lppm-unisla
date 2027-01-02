@@ -23,6 +23,10 @@ use App\Livewire\ProfilPage;
 use App\Livewire\ResearcherList;
 use App\Livewire\ResearchCenterDirectory;
 use App\Livewire\ResearchCenterDetail;
+use App\Livewire\Siluar\ActivateAccount as SiluarActivateAccount;
+use App\Livewire\Siluar\Dashboard as SiluarDashboard;
+use App\Livewire\Siluar\ForgotPassword as SiluarForgotPassword;
+use App\Livewire\Siluar\Login as SiluarLogin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -90,7 +94,7 @@ Route::get('/publikasi/buku', BookDirectory::class)->name('publikasi.buku');
 // produk (disembunyikan sementara)
 // Route::get('/produk-jasa', ProductDirectory::class)->name('produk.directory');
 // Route::get('/produk-jasa/{id}', ProductDetail::class)->name('produk.detail');
-// kkn
+// KKN
 Route::get('/kkn/alur', KknFlowDirectory::class)->name('kkn.alur');
 Route::get('/kkn/alur/{id}', KknFlowDetail::class)->name('kkn.alur.detail');
 Route::redirect('/kkn/skema', '/kkn/alur')->name('kkn.skema');
@@ -98,6 +102,17 @@ Route::get('/kkn/informasi', KknNewsDirectory::class)->name('kkn.informasi');
 Route::get('/kkn/informasi/{id}', KknNewsDetail::class)->name('kkn.informasi.detail');
 Route::get('/kkn/galeri', KknGalleryDirectory::class)->name('kkn.galeri');
 Route::get('/kkn/galeri/{id}', KknGalleryDetail::class)->name('kkn.galeri.detail');
+
+// SILUAR (Portal Dosen — wajib login NIDN + SIAKAD + OTP email saat aktivasi pertama)
+Route::prefix('siluar')->name('siluar.')->group(function () {
+    Route::get('/login', SiluarLogin::class)->name('login');
+    Route::get('/aktivasi', SiluarActivateAccount::class)->name('activate');
+    Route::get('/lupa-password', SiluarForgotPassword::class)->name('forgot-password');
+
+    Route::middleware('siluar.dosen')->group(function () {
+        Route::get('/', SiluarDashboard::class)->name('dashboard');
+    });
+});
 // Route fallback untuk menyajikan file /storage/ jika symlink Windows tidak aktif
 Route::get('/storage/{path}', function ($path) {
     $filePath = storage_path('app/public/'.$path);

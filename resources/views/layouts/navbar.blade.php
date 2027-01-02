@@ -159,6 +159,10 @@
                             class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">HKI</a>
                         <a href="{{ route('publikasi.buku') }}" wire:navigate
                             class="block px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50/60 hover:text-emerald-700 rounded-lg mx-2 transition-colors">Buku</a>
+                        <a href="{{ route('siluar.dashboard') }}" wire:navigate
+                            class="block px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50/60 rounded-lg mx-2 transition-colors border-t border-gray-100 mt-1">
+                            SILUAR (Insentif)
+                        </a>
                     </div>
                 </div>
 
@@ -332,6 +336,10 @@
                     <a href="{{ route('publikasi.buku') }}" wire:navigate @click="mobileMenuOpen = false"
                         class="block py-1.5 px-3 rounded-lg hover:bg-white/10 hover:text-amber-400 transition-colors">
                         - Buku
+                    </a>
+                    <a href="{{ route('siluar.dashboard') }}" wire:navigate @click="mobileMenuOpen = false"
+                        class="block py-1.5 px-3 rounded-lg hover:bg-white/10 text-amber-300 hover:text-amber-200 font-semibold transition-colors">
+                        - SILUAR (Insentif)
                     </a>
                 </div>
 

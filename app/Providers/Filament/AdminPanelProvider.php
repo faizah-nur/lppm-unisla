@@ -59,6 +59,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('KKN')->icon('heroicon-o-user-group'),
                 NavigationGroup::make('Kegiatan & Agenda')->icon('heroicon-o-calendar-days'),
                 NavigationGroup::make('Konten Web')->icon('heroicon-o-window'),
+                NavigationGroup::make('Pengaturan Sistem')->icon('heroicon-o-cog-6-tooth'),
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
