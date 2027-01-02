@@ -22,6 +22,7 @@ use App\Livewire\ProductDirectory;
 use App\Livewire\ProfilPage;
 use App\Livewire\ResearcherList;
 use App\Livewire\ResearchCenterDirectory;
+use App\Http\Controllers\SiluarFileController;
 use App\Livewire\ResearchCenterDetail;
 use App\Livewire\Siluar\ActivateAccount as SiluarActivateAccount;
 use App\Livewire\Siluar\Dashboard as SiluarDashboard;
@@ -111,6 +112,12 @@ Route::prefix('siluar')->name('siluar.')->group(function () {
 
     Route::middleware('siluar.dosen')->group(function () {
         Route::get('/', SiluarDashboard::class)->name('dashboard');
+    });
+
+    // Berkas privat SILUAR (akses hanya pemilik pengajuan, Admin SILUAR, atau Admin LPPM)
+    Route::middleware('auth')->group(function () {
+        Route::get('/berkas/{file}', [SiluarFileController::class, 'showSubmissionFile'])->name('file.download');
+        Route::get('/pembayaran/{payment}/bukti', [SiluarFileController::class, 'showPaymentProof'])->name('payment.proof');
     });
 });
 // Route fallback untuk menyajikan file /storage/ jika symlink Windows tidak aktif
